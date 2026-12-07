@@ -12,7 +12,14 @@ src/data/shifts.json    ← Dienstplan: F1, S, SCH, U… (from / to / code)
 src/data/gym.json       ← tamarin: smiyat EN/DE/darija, sets, reps, khotowat, ghaltat
 src/data/calendar.json  ← smiyat liyam o chhor, ayam ljym
 src/lib/schedule.js     ← l7sab dyal sway3: fi9, makla, bus, ljym, n3as 3la 7sab shift
+src/App.jsx             ← saf7at + lbar lte7t (ssijel, tanbihat o lparamètres khddamin f kol saf7a)
+src/pages/Home.jsx      ← الرئيسية: simana, ljadwal, +, d2ira
+src/pages/Dashboard.jsx ← التطور: l'graphiques
+src/components/Settings.jsx ← الإعدادات
+src/components/charts.jsx   ← graphiques sghar b SVG (bla library)
 src/components/TaskForm.jsx ← lformulaire dyal + (zid / bddel 7aja dyalk)
+src/lib/route.js        ← liens dyal saf7at: / · /dashboard · /settings
+src/lib/stats.js        ← l7sab dyal التطور (mn ✓ o lkilo)
 src/lib/store.js        ← ssijel: localStorage + autosave direct l /api/days
 src/lib/settings.js     ← ⚙: thème, 7jam lktaba, tanbihat (kayb9aw f tilifoun)
 src/lib/notify.js       ← kaydir lista dyal tanbihat l 14 youm jayin mn lplan
@@ -32,7 +39,28 @@ Bach tbddel lplan (mtalan shift jdid wla gram dyal roz), bddel ghir f `src/data/
 - O kaymchi l database **direct**. Ila bddelti chi haja w request ba9i ma salach, kaymchi f request li mora menno nichan.
 - Ila ma kanch internet, kayb9a f tilifoun o kay3awd y7awl kol 5 tawani 7ta ytsajjel.
 - Ila tbddel nfs nhar f jouj appareils, kayb9a li tbddel lakhar (`updated`).
-- F ⚙ (lte7t) kayban wach tsajjel: *غادي يتسجل…* → *كيتسجل…* → *متسجل ف الداتابيز*.
+- F **الإعدادات** (lte7t) kayban wach tsajjel: *غادي يتسجل…* → *كيتسجل…* → *متسجل ف الداتابيز*.
+
+## Saf7at
+
+Lbar lte7t fih 3 saf7at (kol wa7da 3ndha lien dyalha, o bouton "rjou3" dyal navigateur khddam):
+
+- **الرئيسية** (`/`): simana, ljadwal dyal nhar, **+** o d2ira.
+- **التطور** (`/dashboard`): chno dert, mn data dyalk.
+- **الإعدادات** (`/settings`): thème, 7jam lktaba, tanbihat, o wach tsajjel.
+
+## التطور (dashboard)
+
+Khtar lmodda lfo9 (7 / 30 / 90 youm); kolchi ta7tha kayt7seb 3liha:
+
+- **Ar9am:** lyoum (%), lmo3addal (o ch7al tzad wla n9es 3la lmodda li 9bel), ssilsila dyal liyam lmzyanin (80% wla ktar), o 7isas ljym.
+- **شحال درتي كل نهار:** column l kol nhar. Lkhatt lghame9 = 80%. Brek wla 7ett souris 3la nhar bach tchouf ar9amo.
+- **كل حاجة بوحدها:** l fi9, lmakla, ljym, l7fed… ch7al mn mra dertiha, mn l7sen l ldh3if.
+- **البروتين اللي كليتي:** mn lmakla li 3allamti ✓, m3a lhadaf (170 g).
+- **الجيم: الكيلو:** l kol tamrin, at9al série f kol 7issa, o ch7al tzad.
+- **كل الأرقام:** tableau b kolchi.
+
+Lwe9t f l'graphiques kaymchi mn limin l lisr, bhal simana lfo9: nhar l9dim 3la limin, lyoum 3la lisr.
 
 ## Bddel lblasa dyal chi haja (drag)
 
@@ -52,20 +80,20 @@ Bach tbddel lplan (mtalan shift jdid wla gram dyal roz), bddel ghir f `src/data/
 
 ## ترتيب الراس والبيت (kol nhar)
 
-Kol nhar, 20 d9i9a 9bel n3as (kaytb3 wa9t n3as dyal dak nhar), kayn bloc **ترتيب الراس والبيت**: rtteb lbit, wjjed 7wayej ghedda, ktb 3 7wayej mohimin dyal ghedda. Ila chi 7aja katsala m3etel, kaybda mn b3dha (b 10 d9aye9 3la l9ell). Fih ✓, kayt-jerr, o kayfekrek bih (*الترتيب* f ⚙). Kayt7seb f `src/lib/schedule.js` (`tidy`).
+Kol nhar, 20 d9i9a 9bel n3as (kaytb3 wa9t n3as dyal dak nhar), kayn bloc **ترتيب الراس والبيت**: rtteb lbit, wjjed 7wayej ghedda, ktb 3 7wayej mohimin dyal ghedda. Ila chi 7aja katsala m3etel, kaybda mn b3dha (b 10 d9aye9 3la l9ell). Fih ✓, kayt-jerr, o kayfekrek bih (*الترتيب* f الإعدادات). Kayt7seb f `src/lib/schedule.js` (`tidy`).
 
 ## Zid 7ajat dyalk (+)
 
 - Brek 3la **+** (lte7t 3la lisr): ktb chno ghadi dir, lwe9t, ch7al ghadi takhd.
 - **غير هاد النهار**: katban ghir f nhar li kont katchouf (mo2a9ata).
 - **ديما**: katban kol simana f liyam li khtariti (default kol nhar), mn dak nhar o lfo9.
-- Kayban f ljadwal b lon dyalo, fih ✓, kayt7seb f lprogress, kayt-jerr bhal lkhrin, o tanbihat kayfekrouk bih (*حوايجي* f ⚙).
+- Kayban f ljadwal b lon dyalo, fih ✓, kayt7seb f lprogress, kayt-jerr bhal lkhrin, o tanbihat kayfekrouk bih (*حوايجي* f الإعدادات).
 - Click 3lih: **بدل** · **حيدها** (dyal nhar wa7d) · **حيدها غير اليوم** / **حيدها ديما** (dyal ديما). Mor kol tbdila kayban **رجع**.
 - Kolchi f database f entrée wa7da `tasks` (7ajat dyal nhar wa7d kaytmse7o mor chhar).
 
 ## ⚙ Lparamètres
 
-Brek 3la ⚙ lfo9:
+F saf7at **الإعدادات** (lbar lte7t):
 
 - **Thème:** تلقائي (bhal tilifoun), أبيض, رملي, بحر, وردي, موڤ, كحل, ليل, مغرب. Tbddel f nfs lwe9t.
 - **7jam lktaba:** صغير / عادي / كبير / كبير بزاف.
@@ -78,7 +106,7 @@ Ila 3allamti ✓, ma kay3awdch yfekrek.
 
 1. 7el site f Safari → **Share** → **Add to Home Screen**.
 2. 7el app mn l'icône jdida (machi mn Safari).
-3. ⚙ → **شعل التنبيهات** → Allow → **جرب تنبيه**.
+3. الإعدادات → **شعل التنبيهات** → Allow → **جرب تنبيه**.
 
 ## Vercel (mra wa7da)
 
@@ -99,7 +127,7 @@ Bach ywslok tanbihat 7ta w app msdouda, khass schedule. Vercel Cron f plan free 
 2. **QStash** → **Schedules** → **Create Schedule**.
 3. Destination: `https://SMIYA-DYAL-SITE.vercel.app/api/remind` · Cron: `*/5 * * * *` (kol 5 d9aye9) → Create.
 
-Free: 288 message f nhar, w QStash free kay3ti ktar mn hakka. F ⚙ kaytsalla l'avertissement *دابا التنبيهات كيوصلو غير ملي تكون الصفحة محلولة* mlli schedule ybda ykhdem.
+Free: 288 message f nhar, w QStash free kay3ti ktar mn hakka. F الإعدادات kaytsalla l'avertissement *دابا التنبيهات كيوصلو غير ملي تكون الصفحة محلولة* mlli schedule ybda ykhdem.
 (Wla: **cron-job.org** free, kol d9i9a, nfs l'URL.)
 
 Lkeys dyal push (VAPID) kaytsaybo b rashom f database l mra lwla. Ma khassek tzid walo.

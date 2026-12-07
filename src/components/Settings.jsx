@@ -1,4 +1,3 @@
-import { useEffect, useRef } from 'react'
 import Icon from './Icon.jsx'
 import { THEMES, SIZES } from '../lib/settings.js'
 import { NOTIFY_TYPES } from '../lib/notify.js'
@@ -38,24 +37,15 @@ const Section = ({ icon, title, children }) => (
   </section>
 )
 
-export default function Settings({ settings, change, push, onClose, children }) {
-  const closeRef = useRef(null)
-  useEffect(() => {
-    closeRef.current?.focus({ preventScroll: true, focusVisible: false })
-    const k = e => e.key === 'Escape' && onClose()
-    document.addEventListener('keydown', k); document.body.style.overflow = 'hidden'
-    return () => { document.removeEventListener('keydown', k); document.body.style.overflow = '' }
-  }, [onClose])
+// the settings page (/settings): theme, text size, reminders; children = how saving is going
+export default function Settings({ settings, change, push, children }) {
   const n = settings.notify, setN = part => change({ notify: part })
   const ready = push.state === 'on' || push.state === 'off'
 
   return (
-    <div className="fixed inset-0 z-50 bg-[rgba(10,20,16,.45)] flex items-end justify-center" onClick={e => e.target === e.currentTarget && onClose()} role="dialog" aria-modal="true" aria-label="الإعدادات">
-      <div className="sheet-in bg-surface border-t border-line w-full max-w-[720px] max-h-[88vh] overflow-auto rounded-t-[18px] gutter pt-3.5 pb-[calc(20px+env(safe-area-inset-bottom,0px))] flex flex-col gap-3">
-        <div className="flex justify-between items-center">
-          <h3 className="font-display font-semibold text-[19px]">الإعدادات</h3>
-          <button ref={closeRef} onClick={onClose} aria-label="سد" className="w-10 h-10 rounded-[10px] border border-line grid place-items-center"><Icon name="close" /></button>
-        </div>
+    <div className="flex flex-col gap-3">
+      <div className="flex flex-col gap-3">
+        <h1 className="font-display font-bold text-[clamp(21px,5vw,27px)]">الإعدادات</h1>
 
         <Section icon="palette" title="الثيم">
           <div className="grid grid-cols-3 gap-2">

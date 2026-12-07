@@ -1,10 +1,13 @@
+import { fileURLToPath } from 'node:url'
+
 /** @type {import('tailwindcss').Config} */
 // Every colour comes from a CSS variable, so a theme (src/themes.css) can change all of them at once.
 const v = name => `rgb(var(--${name}) / <alpha-value>)`
 const pair = name => ({ DEFAULT: v(name), soft: v(`${name}-soft`) })
 
 export default {
-  content: ['./index.html', './src/**/*.{js,jsx}'],
+  // paths next to this file, whatever folder the server is started from
+  content: ['./index.html', './src/**/*.{js,jsx}'].map(p => fileURLToPath(new URL(p, import.meta.url))),
   theme: {
     extend: {
       fontFamily: {
