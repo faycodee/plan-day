@@ -6,7 +6,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { planFor, addDays, iso, TASKS } from './schedule.js'
 
 const DAYS_AHEAD = 14
-export const NOTIFY_TYPES = [['wake', 'الفيق'], ['meal', 'الماكلة'], ['gym', 'الجيم'], ['study', 'الحفظ'], ['cook', 'الطياب'], ['bus', 'الطوبيس'], ['sleep', 'النعاس'], ['task', 'حوايجي']]
+export const NOTIFY_TYPES = [['wake', 'الفيق'], ['meal', 'الماكلة'], ['gym', 'الجيم'], ['study', 'الحفظ'], ['cook', 'الطياب'], ['bus', 'الطوبيس'], ['tidy', 'الترتيب'], ['sleep', 'النعاس'], ['task', 'حوايجي']]
 
 // one entry per thing: when it starts, when to warn before, and how long to keep reminding if it is not ✓
 // (with your own tasks and the times you moved: see planFor)

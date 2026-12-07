@@ -112,6 +112,11 @@ export function blocksFor(d) {
     if (x.id === 'sleep') { x.sM = sleepM; x.eM = sleepM + 20 }
     if (x.eM < x.sM) x.eM += 1440
   })
+  // every day: tidy up your mind and your room, the last 20 minutes before sleep
+  // (after whatever ends late that evening, but at least 10 minutes)
+  const busy = Math.max(0, ...L.filter(x => x.lane === 'act' && x.sM < sleepM).map(x => x.eM))
+  const tidyM = Math.min(Math.max(sleepM - 20, busy), sleepM - 10)
+  add({ id: 'tidy', type: 'tidy', title: 'ترتيب الراس والبيت', sub: 'قبل النعاس', sM: tidyM, eM: sleepM, s: hm(tidyM), e: hm(sleepM) })
   L.sort((a, b) => a.sM - b.sM)
   return {
     c, cn, blocks: L, b: bfLetter(d), m: prepLetter(d), bx: boxNo(d), gk, cook, sleep, wake, hrs,

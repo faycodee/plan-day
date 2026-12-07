@@ -8,7 +8,7 @@ import TaskForm from './components/TaskForm.jsx'
 import { useDays, emptyDay } from './lib/store.js'
 import { useSettings } from './lib/settings.js'
 import { usePush } from './lib/notify.js'
-import { TASKS, addDays, iso, wIdx, blocksFor, withTasks, withMoves, placeBlock, hm } from './lib/schedule.js'
+import { TASKS, addDays, iso, wIdx, blocksFor, withTasks, withMoves, placeBlock, hm, checkables } from './lib/schedule.js'
 
 const noon = d => { const x = new Date(d); x.setHours(12, 0, 0, 0); return x }
 const mondayOf = d => addDays(noon(d), -wIdx(d))
@@ -54,6 +54,7 @@ export default function App() {
   const doc = days[key] || emptyDay(key), ch = doc.checks || {}
   const P = useMemo(() => withMoves(base, doc.moves), [base, doc.moves]) // with the times you moved
   const movedCount = P.blocks.filter(b => b.from).length
+  const ids = checkables(P), done = ids.filter(i => ch[i]).length
 
   const toggle = useCallback(id => updateDay(key, d => {
     d.checks = d.checks || {}; if (d.checks[id]) delete d.checks[id]; else d.checks[id] = true
@@ -136,9 +137,13 @@ export default function App() {
         <DayGrid P={P} checks={ch} isToday={key === iso(new Date())} onOpen={setOpenId} onToggle={toggle} onPlace={place} />
       </section>
 
-      {/* + : add a task of your own */}
+      {/* bottom: how much of the day is done, and + to add a task of your own */}
       <div className="fixed inset-x-0 bottom-[calc(18px+env(safe-area-inset-bottom,0px))] z-40 pointer-events-none">
-        <div className="max-w-[720px] mx-auto gutter flex justify-end">
+        <div className="max-w-[720px] mx-auto gutter flex justify-end items-center gap-2.5">
+          <div role="img" aria-label={`درتي ${done} من ${ids.length}`} className="pointer-events-auto w-14 h-14 rounded-full grid place-items-center shadow-lg"
+            style={{ background: `conic-gradient(rgb(var(--accent)) ${ids.length ? (done / ids.length) * 100 : 0}%, rgb(var(--sunk)) 0)` }}>
+            <span className="num w-[46px] h-[46px] rounded-full bg-surface grid place-items-center text-[13px] font-semibold">{done}/{ids.length}</span>
+          </div>
           <button onClick={() => { setOpenId(null); setForm({ task: null }) }} aria-label="زيد حاجة"
             className="pointer-events-auto w-14 h-14 rounded-full bg-accent text-surface shadow-lg grid place-items-center">
             <Icon name="plus" className="w-7 h-7" />

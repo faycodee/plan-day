@@ -179,6 +179,13 @@ export default function Sheet({ d, P, x, dayDoc, allDays, onClose, onToggle, onS
   else if (x.type === 'sleep') body = <><p>{x.sub}. ساعة قبل: بلا شاشة، وحضر الحوايج ديال غدا.</p>{P.cn === 'F1' && <p>غدا F1: الفيق 04:15 والطوبيس 05:00.</p>}</>
   else if (x.type === 'wake') body = <><p>{x.sub}.</p><p>شرب كاس ديال الما وخود الكرياتين مع الفطور.</p></>
   else if (x.type === 'work') body = <p>{shiftLabel(P.c).long}</p>
+  else if (x.type === 'tidy') body = (
+    <ul className="flex flex-col gap-2 text-[14.5px]">
+      <li><b>البيت:</b> رجع كل حاجة لبلاصتها، نقي الطابلة، ووجد الحوايج ديال غدا (الحوايج، البواطات، الصاك).</li>
+      <li><b>الراس:</b> كتب 3 حوايج مهمين ديال غدا، وكتب أي حاجة شاغلة بالك باش تخرج من راسك.</li>
+      <li className="text-muted">ومن بعد: بلا شاشة، نعس مرتاح.</li>
+    </ul>
+  )
   else if (x.type === 'task') body = <TaskDetail t={x.task} onEdit={() => onEditTask(x.task)} onDelete={how => onDeleteTask(x.task, how)} />
   else body = <p>ساعة ديال الطريق. مزيان للمراجعة بـ Anki ولا الاستماع بالألماني.</p>
 

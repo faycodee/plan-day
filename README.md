@@ -45,6 +45,15 @@ Bach tbddel lplan (mtalan shift jdid wla gram dyal roz), bddel ghir f `src/data/
 - F lbloc (click 3lih): **15 د قبل** / **15 د من بعد**, o **رجعها ل …** ila kanet mbddla.
 - Lwe9t ljdid kaytsajjel l dak nhar bou7do (`moves` f database), o tanbihat kaytb3ouh.
 
+## Lte7t: d2ira o +
+
+- **D2ira** 7da + katbayen ch7al dert mn lyoum (✓ / kolchi), o kat3mer kol ma 3allamti 7aja.
+- **+** bach tzid 7aja dyalk (chouf ta7t).
+
+## ترتيب الراس والبيت (kol nhar)
+
+Kol nhar, 20 d9i9a 9bel n3as (kaytb3 wa9t n3as dyal dak nhar), kayn bloc **ترتيب الراس والبيت**: rtteb lbit, wjjed 7wayej ghedda, ktb 3 7wayej mohimin dyal ghedda. Ila chi 7aja katsala m3etel, kaybda mn b3dha (b 10 d9aye9 3la l9ell). Fih ✓, kayt-jerr, o kayfekrek bih (*الترتيب* f ⚙). Kayt7seb f `src/lib/schedule.js` (`tidy`).
+
 ## Zid 7ajat dyalk (+)
 
 - Brek 3la **+** (lte7t 3la lisr): ktb chno ghadi dir, lwe9t, ch7al ghadi takhd.
@@ -60,7 +69,7 @@ Brek 3la ⚙ lfo9:
 
 - **Thème:** تلقائي (bhal tilifoun), أبيض, رملي, بحر, وردي, موڤ, كحل, ليل, مغرب. Tbddel f nfs lwe9t.
 - **7jam lktaba:** صغير / عادي / كبير / كبير بزاف.
-- **Tanbihat:** 9bel b 9addach yfekrek (default: sa3a), 3awd kol 9addach ila ma 3allamtihach ✓ (default: 15 d), 7ta l 9addach (default: 2 sway3), o 3la ach yfekrek (fi9, makla, jym, 7fed, tyab, tobis, n3as, 7ajatk).
+- **Tanbihat:** 9bel b 9addach yfekrek (default: sa3a), 3awd kol 9addach ila ma 3allamtihach ✓ (default: 15 d), 7ta l 9addach (default: 2 sway3), o 3la ach yfekrek (fi9, makla, jym, 7fed, tyab, tobis, tartib, n3as, 7ajatk).
 
 Ma kaywslk walo bin n3as o lfi9: tanbih "9bel" ila ja f n3as kaytzad l 10 d mor lfi9 (wla kaytsdd). N3as kayfekrek mra wa7da bla t3awd.
 Ila 3allamti ✓, ma kay3awdch yfekrek.

@@ -9,7 +9,7 @@ import { send, readBody, obj, origin } from './_http.js'
 import { vapidKeys, sendAll } from './_push.js'
 
 const DATE = /^\d{4}-\d{2}-\d{2}$/
-const TYPES = new Set(['wake', 'meal', 'gym', 'study', 'cook', 'bus', 'sleep', 'task'])
+const TYPES = new Set(['wake', 'meal', 'gym', 'study', 'cook', 'bus', 'sleep', 'task', 'tidy'])
 const str = (s, n) => (typeof s === 'string' ? s.slice(0, n) : '')
 const num = x => (Number.isFinite(+x) && +x > 0 ? Math.round(+x) : 0)
 
