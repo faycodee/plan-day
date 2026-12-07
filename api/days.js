@@ -1,6 +1,7 @@
 // Vercel function: /api/days
 //   GET → { days: { "2026-12-10": {...}, ... } }
 //   PUT { days: { "2026-12-10": {...}, ... } } → { days: { the copies now in the database } }
+//   "tasks" is one more entry: { list: [your own tasks] }
 // For every day the copy with the newest "updated" wins.
 import { backend, redis, parse, KEY } from './_store.js'
 import { send, readBody, obj } from './_http.js'
@@ -9,8 +10,32 @@ const DATE = /^\d{4}-\d{2}-\d{2}$/
 const MAX_DAYS = 1000          // per request (a JSON backup can bring many days at once)
 const MAX_DAY_BYTES = 32 * 1024
 
+// days.tasks: your own tasks (see src/lib/schedule.js)
+const TASK_ID = /^t-[a-z0-9]{3,16}$/
+function cleanTasks(d) {
+  const list = []
+  for (const t of (Array.isArray(d.list) ? d.list : []).slice(0, 300)) {
+    const title = typeof t?.title === 'string' ? t.title.trim().slice(0, 80) : ''
+    const s = Math.round(+t?.s), len = Math.round(+t?.len)
+    if (!title || !TASK_ID.test(t.id) || !(s >= 0 && s < 1440 && len >= 5 && len <= 720)) continue
+    const x = { id: t.id, title, s, len }
+    if (DATE.test(t.date || '')) x.date = t.date
+    else {
+      x.days = [...new Set((Array.isArray(t.days) ? t.days : []).map(Number))].filter(n => Number.isInteger(n) && n >= 0 && n <= 6).sort()
+      if (!x.days.length) continue
+      if (DATE.test(t.from || '')) x.from = t.from
+      const skip = (Array.isArray(t.skip) ? t.skip : []).filter(v => DATE.test(v)).slice(-200)
+      if (skip.length) x.skip = skip
+    }
+    list.push(x)
+  }
+  return { date: 'tasks', list, updated: Number(d.updated) || Date.now() }
+}
+
 function clean(date, d) {
-  if (!DATE.test(date) || !d || typeof d !== 'object') return null
+  if (!d || typeof d !== 'object') return null
+  if (date === 'tasks') { const doc = cleanTasks(d); return JSON.stringify(doc).length <= MAX_DAY_BYTES * 2 ? doc : null }
+  if (!DATE.test(date)) return null
   const doc = { date, checks: obj(d.checks), gym: obj(d.gym), updated: Number(d.updated) || Date.now() }
   if (typeof d.gk === 'string' && d.gk.length < 40) doc.gk = d.gk
   // times you moved yourself: { blockId: start minute }

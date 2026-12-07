@@ -169,18 +169,20 @@ export function dayTotals(d, P) {
 }
 export const checkables = P => P.blocks.filter(x => x.check).map(x => x.id)
 
-// ---- things you took off the day ----
-// day.hidden = [ids]: only that day · days.always.hiddenFrom = { id: 'YYYY-MM-DD' }: every day from that date on
-export const ALWAYS = 'always'
-export const BLOCK_NAMES = {
-  wake: 'فيق', ftour: 'الفطور', pause: 'البوز', ghda: 'الغدا', snack: 'السناك', dinner: 'العشا', gym: 'الجيم',
-  cook: 'الطياب', study: 'الحفظ', sleep: 'نعاس', bus1: 'الطوبيس (مشية)', bus2: 'الطوبيس (رجعة)', work: 'الخدمة',
+// ---- your own tasks (the + button) ----
+// days.tasks = { list: [task] }, one list for all days. A task:
+//   { id: 't-x1y2z3', title, s: start minute, len: minutes, date: 'YYYY-MM-DD' }          only that day
+//   { id, title, s, len, days: [0..6] (Monday = 0), from: 'YYYY-MM-DD', skip: [dates] }   every week on those days
+export const TASKS = 'tasks'
+export const tasksOn = (list, d) => {
+  const date = iso(d), w = wIdx(d)
+  return (list || []).filter(t => (t.date ? t.date === date : t.days?.includes(w) && !(t.from > date) && !t.skip?.includes(date)))
 }
-export function hiddenIds(days, date) {
-  const s = new Set(days[date]?.hidden || [])
-  for (const [id, from] of Object.entries(days[ALWAYS]?.hiddenFrom || {})) if (from <= date) s.add(id)
-  return s
+export function withTasks(P, list, d) {
+  const mine = tasksOn(list, d)
+  if (!mine.length) return P
+  const add = mine.map(t => ({ id: t.id, type: 'task', lane: 'act', check: true, title: t.title, sM: t.s, eM: t.s + t.len, s: hm(t.s), e: hm(t.s + t.len), task: t }))
+  return { ...P, blocks: [...P.blocks, ...add].sort((a, b) => a.sM - b.sM) }
 }
-export const withoutHidden = (P, hidden) => (hidden.size ? { ...P, blocks: P.blocks.filter(b => !hidden.has(b.id)) } : P)
-// the day as you see it: your moved times, without what you took off
-export const planFor = (d, days) => withoutHidden(withMoves(blocksFor(d), days[iso(d)]?.moves), hiddenIds(days, iso(d)))
+// the day as you see it: the plan, your tasks, and the times you moved
+export const planFor = (d, days) => withMoves(withTasks(blocksFor(d), days[TASKS]?.list, d), days[iso(d)]?.moves)

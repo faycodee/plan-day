@@ -2,7 +2,7 @@ import { Fragment, useEffect, useRef } from 'react'
 import Icon from './Icon.jsx'
 import { TYPE_STYLE, TYPE_ICON, MACRO_STYLE } from './ui.js'
 import gym from '../data/gym.json'
-import { MEALS, wIdx, iso, fmt, sum, mealItems, shiftLabel } from '../lib/schedule.js'
+import { MEALS, SHORT, wIdx, iso, fmt, sum, mealItems, shiftLabel } from '../lib/schedule.js'
 
 const Note = ({ children, tone = 'warn' }) => (
   <div className={`text-[13.5px] rounded-[10px] px-3 py-2 flex gap-2 items-start ${tone === 'warn' ? 'bg-warn-soft' : 'bg-accent-soft'}`}>
@@ -138,7 +138,25 @@ function GymDetail({ d, gk, dayDoc, allDays, onToggle, onSet }) {
   )
 }
 
-export default function Sheet({ d, P, x, dayDoc, allDays, onClose, onToggle, onSet, onShift, onReset }) {
+// your own task: when it comes back, change it, take it off
+function TaskDetail({ t, onEdit, onDelete }) {
+  const btn = 'min-h-[42px] rounded-xl border border-line font-semibold text-[13.5px] inline-flex items-center justify-center gap-1.5 px-3'
+  const when = t.date ? 'غير هاد النهار' : t.days.length === 7 ? 'ديما · كل نهار' : `ديما · ${t.days.map(w => SHORT[w]).join('، ')}`
+  return (
+    <>
+      <p className="text-[13.5px] text-muted flex items-center gap-1.5">{!t.date && <Icon name="repeat" className="w-4 h-4" />}{when}</p>
+      <div className="grid grid-cols-2 gap-2">
+        <button onClick={onEdit} className={btn}><Icon name="pen" className="w-4 h-4" />بدل</button>
+        {t.date
+          ? <button onClick={() => onDelete('all')} className={`${btn} text-bad`}><Icon name="trash" className="w-4 h-4" />حيدها</button>
+          : <button onClick={() => onDelete('day')} className={btn}><Icon name="trash" className="w-4 h-4" />حيدها غير اليوم</button>}
+      </div>
+      {!t.date && <button onClick={() => onDelete('all')} className={`${btn} text-bad border-bad/40`}><Icon name="trash" className="w-4 h-4" />حيدها ديما (من كل نهار)</button>}
+    </>
+  )
+}
+
+export default function Sheet({ d, P, x, dayDoc, allDays, onClose, onToggle, onSet, onShift, onReset, onEditTask, onDeleteTask }) {
   const closeRef = useRef(null)
   useEffect(() => {
     closeRef.current?.focus({ preventScroll: true, focusVisible: false })
@@ -161,6 +179,7 @@ export default function Sheet({ d, P, x, dayDoc, allDays, onClose, onToggle, onS
   else if (x.type === 'sleep') body = <><p>{x.sub}. ساعة قبل: بلا شاشة، وحضر الحوايج ديال غدا.</p>{P.cn === 'F1' && <p>غدا F1: الفيق 04:15 والطوبيس 05:00.</p>}</>
   else if (x.type === 'wake') body = <><p>{x.sub}.</p><p>شرب كاس ديال الما وخود الكرياتين مع الفطور.</p></>
   else if (x.type === 'work') body = <p>{shiftLabel(P.c).long}</p>
+  else if (x.type === 'task') body = <TaskDetail t={x.task} onEdit={() => onEditTask(x.task)} onDelete={how => onDeleteTask(x.task, how)} />
   else body = <p>ساعة ديال الطريق. مزيان للمراجعة بـ Anki ولا الاستماع بالألماني.</p>
 
   return (

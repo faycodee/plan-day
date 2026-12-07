@@ -17,13 +17,13 @@ const STATE_TEXT = {
   on: 'التنبيهات خدامين ف هاد التليفون.',
 }
 
-function Choice({ label, options, value, onPick, disabled }) {
+export function Choice({ label, options, value, onPick, disabled }) {
   return (
     <div className="flex flex-col gap-1.5">
       {label && <span className="text-[13px] text-muted">{label}</span>}
       <div className="flex gap-1.5 flex-wrap">
         {options.map(([v, l]) => (
-          <button key={v} disabled={disabled} onClick={() => onPick(v)} aria-pressed={value === v}
+          <button type="button" key={v} disabled={disabled} onClick={() => onPick(v)} aria-pressed={value === v}
             className={`rounded-full border px-3 min-h-[34px] text-[13px] font-semibold disabled:opacity-40 ${value === v ? 'bg-accent border-accent text-surface' : 'border-line'}`}>{l}</button>
         ))}
       </div>

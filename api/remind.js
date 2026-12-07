@@ -10,7 +10,7 @@ import { loadSome } from './days.js'
 
 const MIN = 60e3
 const LOOK_BACK = 15 * MIN // after a pause, reminders older than this are dropped instead of all arriving at once
-const EMOJI = { wake: '☀️', meal: '🍽️', gym: '🏋️', study: '📖', cook: '🍳', bus: '🚌', sleep: '🌙' }
+const EMOJI = { wake: '☀️', meal: '🍽️', gym: '🏋️', study: '📖', cook: '🍳', bus: '🚌', sleep: '🌙', task: '📌' }
 
 function inWords(ms) {
   const m = Math.round(ms / MIN)

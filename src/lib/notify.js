@@ -3,17 +3,17 @@
 // /api/remind sends the ones that are due (it is called by a schedule every few minutes, and by the open app),
 // and skips a reminder when that thing is already ✓ in the database.
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { blocksFor, withMoves, addDays, iso } from './schedule.js'
+import { planFor, addDays, iso, TASKS } from './schedule.js'
 
 const DAYS_AHEAD = 14
-export const NOTIFY_TYPES = [['wake', 'الفيق'], ['meal', 'الماكلة'], ['gym', 'الجيم'], ['study', 'الحفظ'], ['cook', 'الطياب'], ['bus', 'الطوبيس'], ['sleep', 'النعاس']]
+export const NOTIFY_TYPES = [['wake', 'الفيق'], ['meal', 'الماكلة'], ['gym', 'الجيم'], ['study', 'الحفظ'], ['cook', 'الطياب'], ['bus', 'الطوبيس'], ['sleep', 'النعاس'], ['task', 'حوايجي']]
 
 // one entry per thing: when it starts, when to warn before, and how long to keep reminding if it is not ✓
-// (with the times you moved yourself: days[date].moves)
+// (with your own tasks and the times you moved: see planFor)
 export function buildPlan(n, days = {}, now = new Date()) {
   const blocks = [], min = 60e3, t0 = Date.now()
   for (let i = -1; i < DAYS_AHEAD; i++) {
-    const d = addDays(new Date(now.getFullYear(), now.getMonth(), now.getDate(), 12), i), P = withMoves(blocksFor(d), days[iso(d)]?.moves)
+    const d = addDays(new Date(now.getFullYear(), now.getMonth(), now.getDate(), 12), i), P = planFor(d, days)
     const at = m => new Date(d.getFullYear(), d.getMonth(), d.getDate(), 0, m).getTime()
     const wakeAt = at(P.blocks.find(b => b.id === 'wake').sM), sleepAt = at(P.blocks.find(b => b.id === 'sleep').sM)
     for (const b of P.blocks) {
@@ -44,8 +44,8 @@ export function usePush(notify, days = {}) {
   const [msg, setMsg] = useState('')
   const sub = useRef(null)
   const daysRef = useRef(days); daysRef.current = days
-  // send the list again when a time is moved (not on every ✓)
-  const movesKey = useMemo(() => JSON.stringify(Object.entries(days).filter(([, d]) => d?.moves).map(([k, d]) => [k, d.moves])), [days])
+  // send the list again when a time is moved or a task changes (not on every ✓)
+  const movesKey = useMemo(() => JSON.stringify([days[TASKS]?.list, Object.entries(days).filter(([, d]) => d?.moves).map(([k, d]) => [k, d.moves])]), [days])
 
   const sendPlan = useCallback(async () => {
     try { await api('PUT', { plan: buildPlan(notify, daysRef.current) }) } catch { /* next time */ }

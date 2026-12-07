@@ -8,8 +8,9 @@ export const TYPE_STYLE = {
   cook: 'bg-cook-soft text-cook border-transparent',
   sleep: 'bg-sleep-soft text-sleep border-transparent',
   wake: 'bg-wake-soft text-wake border-transparent',
+  task: 'bg-pro-soft text-pro border-pro/20',
 }
-export const TYPE_ICON = { meal: 'bowl', work: 'bag', bus: 'bus', study: 'book', gym: 'dumbbell', cook: 'fire', sleep: 'moon', wake: 'sun' }
+export const TYPE_ICON = { meal: 'bowl', work: 'bag', bus: 'bus', study: 'book', gym: 'dumbbell', cook: 'fire', sleep: 'moon', wake: 'sun', task: 'tasks' }
 export const SHIFT_STYLE = {
   F1: 'bg-[#DCE7F7] text-[#1F4F96]', S: 'bg-[#DDF0DF] text-[#2A7A34]', U: 'bg-[#FFF3A6] text-[#6B5800]',
   SCH: 'bg-[#ECECEC] text-[#333]', VTF: 'bg-[#F8DDEB] text-[#9B2C6A]', FB: 'bg-[#D9F5D6] text-[#2D6E28]', '/': 'bg-sunk text-muted',

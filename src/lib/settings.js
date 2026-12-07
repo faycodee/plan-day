@@ -25,7 +25,7 @@ export const DEFAULTS = {
     before: 60,      // minutes before each thing
     every: 15,       // if it is not ✓ yet, remind again every … minutes (0 = no)
     nagFor: 120,     // … for this long after it starts
-    types: { wake: true, meal: true, gym: true, study: true, cook: true, bus: true, sleep: true },
+    types: { wake: true, meal: true, gym: true, study: true, cook: true, bus: true, sleep: true, task: true },
   },
 }
 
