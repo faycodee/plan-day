@@ -6,6 +6,7 @@ import { useDays } from './lib/store.js'
 import { useSettings } from './lib/settings.js'
 import { usePush } from './lib/notify.js'
 import { useRoute, PAGES } from './lib/route.js'
+import { COOK, iso, nextCookDay, moveCook } from './lib/schedule.js'
 
 const SAVE_TEXT = {
   local: ['متسجل ف هاد التليفون (ما كايناش داتابيز)', 'bg-bus'],
@@ -23,6 +24,10 @@ export default function App() {
   const [settings, change] = useSettings()
   const push = usePush(settings.notify, days)
   const [saveText, saveDot] = SAVE_TEXT[status]
+  // the next cooking day, and changing it from the settings page
+  const today = new Date(); today.setHours(12, 0, 0, 0)
+  const next = nextCookDay(today, days[COOK])
+  const cook = next && { next, today, set: to => updateDay(COOK, () => moveCook(days[COOK], iso(next), to)) }
 
   return (
     <>
@@ -32,7 +37,7 @@ export default function App() {
         <main className="max-w-[720px] mx-auto gutter pt-4 pb-28">
           {path === '/dashboard' && <Dashboard days={days} go={go} />}
           {path === '/settings' && (
-            <Settings settings={settings} change={change} push={push}>
+            <Settings settings={settings} change={change} push={push} cook={cook}>
               <p className="flex items-center gap-2 text-[13px] text-muted px-1"><i className={`w-2 h-2 rounded-full flex-none ${saveDot}`} />{saveText}</p>
             </Settings>
           )}

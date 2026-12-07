@@ -1,5 +1,5 @@
 {
-  "_about": "Meal plan. X/Y breakfast & snack alternate every day starting startDate. Meal-prep boxes: X Mon–Thu (cooked Sunday), Y Fri–Sun (cooked Thursday).",
+  "_about": "Meal plan. X/Y breakfast & snack alternate every day starting startDate. Meal prep: you cook every 4 days (cook.from = a cooking day; you can move it in the app). 8 boxes of rice: boxes 1-4 with chicken (prep X, the 2 days after cooking), boxes 5-8 with tuna (prep Y, the 2 days after that).",
   "targets": {
     "kcal": 2950,
     "protein": 170
@@ -266,129 +266,91 @@
       ]
     },
     "Y": {
-      "title": "مقرونية + كفتة",
+      "title": "روز + طون",
       "items": [
         {
-          "icon": "pasta",
+          "icon": "rice",
           "macro": "carb",
-          "name": "مقرونية",
-          "de": "Nudeln (Penne / Spaghetti)",
-          "measure": "زوج قبضات ونص ناشفين",
+          "name": "روز",
+          "de": "Reis (Langkorn / Basmati)",
+          "measure": "10 معالق كبار ناشف ≈ زلافة كبيرة طايب",
           "amount": "150 g ناشف",
-          "kcal": 534,
-          "protein": 18.3
+          "kcal": 525,
+          "protein": 10.8
         },
         {
-          "icon": "kefta",
+          "icon": "can",
           "macro": "pro",
-          "name": "كفتة",
-          "de": "Rinderhackfleisch (mager)",
-          "measure": "قد كف اليد وزيادة",
-          "amount": "160 g نية",
-          "kcal": 271,
-          "protein": 32,
-          "alt": "ولا: بواطة طون بالما (~140 g مصفي) + معيلقة صغيرة زيت العود، تحلها نهار بنهارو"
-        },
-        {
-          "icon": "tomato",
-          "macro": "veg",
-          "name": "صلصة طماطم",
-          "de": "Passata",
-          "measure": "4 معالق كبار",
-          "amount": "100 g",
-          "kcal": 35,
-          "protein": 1.5
+          "name": "طون بالما",
+          "de": "Thunfisch im eigenen Saft",
+          "measure": "بواطة وحدة مصفية",
+          "amount": "~140 g مصفي",
+          "kcal": 162,
+          "protein": 36
         },
         {
           "icon": "veg",
           "macro": "veg",
           "name": "خضرة",
-          "de": "Gemüse",
+          "de": "Brokkoli, Paprika, Karotten",
           "measure": "زوج قبضات",
           "amount": "150 g",
           "kcal": 45,
           "protein": 2.5
+        },
+        {
+          "icon": "oil",
+          "macro": "fat",
+          "name": "زيت العود",
+          "de": "Olivenöl",
+          "measure": "جوج معيلقات صغار",
+          "amount": "10 ml",
+          "kcal": 82,
+          "protein": 0
         }
       ]
     }
   },
   "cook": {
-    "3": {
-      "letter": "Y",
-      "title": "اليوم: طياب Y ديال 3 أيام",
-      "for": "الجمعة → الأحد · 6 بواطات",
-      "items": [
-        {
-          "icon": "kefta",
-          "macro": "pro",
-          "amount": "~1 kg",
-          "name": "Rinderhackfleisch ني"
-        },
-        {
-          "icon": "pasta",
-          "macro": "carb",
-          "amount": "900 g",
-          "name": "Nudeln ناشفين"
-        },
-        {
-          "icon": "tomato",
-          "macro": "veg",
-          "amount": "600 g",
-          "name": "Passata"
-        },
-        {
-          "icon": "veg",
-          "macro": "veg",
-          "amount": "900 g",
-          "name": "Gemüse"
-        },
-        {
-          "icon": "can",
-          "macro": "pro",
-          "amount": "3 Dosen",
-          "name": "Thunfisch (احتياط)"
-        }
-      ],
-      "steps": [
-        "شري الكفتة نهار الأربعاء ولا الخميس، وشوف الـ Verbrauchsdatum يكون من الخميس ولا موراه.",
-        "طيب الكفتة ف الصلصة والمقرونية، وقسمهم على 6 بواطات (150 g مقرونية ناشفة + 160 g كفتة ف كل وحدة).",
-        "الطون ما كيتطيبش: خليه مسدود وحلو غير النهار اللي تحتاجو."
-      ]
-    },
-    "6": {
-      "letter": "X",
-      "title": "اليوم: طياب X ديال 4 أيام",
-      "for": "الإثنين → الخميس · 8 بواطات",
-      "items": [
-        {
-          "icon": "chicken",
-          "macro": "pro",
-          "amount": "1.2 kg",
-          "name": "Hähnchenbrust ني"
-        },
-        {
-          "icon": "rice",
-          "macro": "carb",
-          "amount": "1.2 kg",
-          "name": "Reis ناشف"
-        },
-        {
-          "icon": "veg",
-          "macro": "veg",
-          "amount": "1.2 kg",
-          "name": "Gemüse"
-        },
-        {
-          "icon": "oil",
-          "macro": "fat",
-          "amount": "80 ml (16 معيلقة صغيرة)",
-          "name": "Olivenöl"
-        }
-      ],
-      "steps": [
-        "طيب الروز والدجاج وقسمهم على 8 بواطات (150 g روز ناشف + 150 g دجاج ف كل وحدة). إلا الكوكوت صغيرة، طيب الروز على جوج مرات.",
-        "برّدهم ف أقل من ساعة، ومن بعد دخلهم للرف اللي لتحت ف التلاجة."
-      ]
-    }
+    "from": "2026-12-05",
+    "every": 4,
+    "items": [
+      {
+        "icon": "rice",
+        "macro": "carb",
+        "amount": "1.2 kg",
+        "name": "Reis ناشف"
+      },
+      {
+        "icon": "chicken",
+        "macro": "pro",
+        "amount": "600 g",
+        "name": "Hähnchenbrust ني"
+      },
+      {
+        "icon": "veg",
+        "macro": "veg",
+        "amount": "1.2 kg",
+        "name": "Gemüse"
+      },
+      {
+        "icon": "oil",
+        "macro": "fat",
+        "amount": "80 ml (16 معيلقة صغيرة)",
+        "name": "Olivenöl"
+      },
+      {
+        "icon": "can",
+        "macro": "pro",
+        "amount": "4 Dosen",
+        "name": "Thunfisch (ما كيتطيبش)"
+      }
+    ],
+    "steps": [
+      "طيب الروز والدجاج، وقسم الروز والخضرة على 8 بواطات (150 g روز ناشف ف كل وحدة). إلا الكوكوت صغيرة، طيب الروز على جوج مرات.",
+      "الدجاج (150 g) ف البواطات 1 → 4: هادو للجوج أيام اللولين. البواطات 5 → 8 بلا دجاج: فيهم الطون.",
+      "الطون ما كيتطيبش: خلي البواطة ديالو مسدودة، وحلها وزيدها للروز غير النهار اللي كتاكلها.",
+      "برّدهم ف أقل من ساعة، ومن بعد دخلهم للرف اللي لتحت ف التلاجة."
+    ]
   }
 }

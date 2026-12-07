@@ -1,6 +1,7 @@
 import Icon from './Icon.jsx'
 import { THEMES, SIZES } from '../lib/settings.js'
 import { NOTIFY_TYPES } from '../lib/notify.js'
+import { iso, DAYS, MONTHS, COOK_EVERY, wIdx } from '../lib/schedule.js'
 
 const BEFORE = [[0, 'لا'], [15, '15 د'], [30, '30 د'], [60, 'ساعة'], [90, 'ساعة ونص'], [120, 'جوج سوايع']]
 const EVERY = [[0, 'لا'], [5, '5 د'], [10, '10 د'], [15, '15 د'], [30, '30 د']]
@@ -37,8 +38,9 @@ const Section = ({ icon, title, children }) => (
   </section>
 )
 
-// the settings page (/settings): theme, text size, reminders; children = how saving is going
-export default function Settings({ settings, change, push, children }) {
+// the settings page (/settings): cooking day, theme, text size, reminders; children = how saving is going
+// cook = { next: the next cooking day, today, set(YYYY-MM-DD) }
+export default function Settings({ settings, change, push, cook, children }) {
   const n = settings.notify, setN = part => change({ notify: part })
   const ready = push.state === 'on' || push.state === 'off'
 
@@ -46,6 +48,18 @@ export default function Settings({ settings, change, push, children }) {
     <div className="flex flex-col gap-3">
       <div className="flex flex-col gap-3">
         <h1 className="font-display font-bold text-[clamp(21px,5vw,27px)]">الإعدادات</h1>
+
+        {cook && (
+          <Section icon="fire" title="الطياب">
+            <p className="text-[13.5px]">كل {COOK_EVERY} أيام: 8 بواطات ديال الروز. 4 بالدجاج (لليومين اللولين) و4 بالطون.</p>
+            <label className="flex items-center justify-between gap-3 flex-wrap">
+              <span className="text-[13.5px] font-semibold">الطياب الجاي</span>
+              <input type="date" value={iso(cook.next)} min={iso(cook.today)} onChange={e => e.target.value && e.target.value >= iso(cook.today) && cook.set(e.target.value)}
+                className="h-10 border border-line rounded-[9px] bg-surface px-2.5 font-semibold ltr" />
+            </label>
+            <p className="text-[12.5px] text-muted">{DAYS[wIdx(cook.next)]} {cook.next.getDate()} {MONTHS[cook.next.getMonth()]}، ومن بعد كل {COOK_EVERY} أيام. تقدر تبدلو حتى من الطياب نيت ف الرئيسية.</p>
+          </Section>
+        )}
 
         <Section icon="palette" title="الثيم">
           <div className="grid grid-cols-3 gap-2">

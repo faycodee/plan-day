@@ -8,6 +8,8 @@ export const MEALS = meals
 export const SHIFT_LABELS = shifts.labels
 export const SHIFT_EXTRA = shifts.extras
 export const GYM_KEY = { 1: 'UA', 3: 'LA', 5: 'UB', 6: 'LB' } // Monday = 0
+export const WORDS_GOAL = 20 // new words a day in the study block, learned 100%
+export const WORDS_FROM = '2026-12-07' // your word count (Wortschatz) starts at 0 on this day
 
 export const pad = n => String(n).padStart(2, '0')
 export const iso = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`
@@ -28,9 +30,51 @@ const [sy, sm, sd] = meals.startDate.split('-').map(Number)
 const START = dayNum(new Date(sy, sm - 1, sd))
 const before = d => dayNum(d) < START
 export const bfLetter = d => before(d) ? 'X' : ((dayNum(d) - START) % 2 === 0 ? 'X' : 'Y')
-export const prepLetter = d => wIdx(d) <= 3 ? 'X' : 'Y'
-export const boxNo = d => { const w = wIdx(d); return w <= 3 ? [w * 2 + 1, w * 2 + 2, 8] : [(w - 4) * 2 + 1, (w - 4) * 2 + 2, 6] }
-export const cookOf = d => meals.cook[wIdx(d)] || null
+
+// ---- cooking: every 4 days, 8 boxes (2 a day) ----
+// days.cook = { dates: ['YYYY-MM-DD', ...] }: cooking days you set. After the last one it goes on every 4 days
+// (and before the first one, back every 4 days). Without it: meals.cook.from.
+export const COOK = 'cook'
+export const COOK_EVERY = meals.cook.every
+const isoNum = s => { const [y, m, d] = s.split('-').map(Number); return Date.UTC(y, m - 1, d) / 864e5 }
+const numIso = n => new Date(n * 864e5).toISOString().slice(0, 10)
+export const cookDates = doc => (doc?.dates?.length ? doc.dates : [meals.cook.from])
+const cookNums = doc => cookDates(doc).map(isoNum).sort((a, b) => a - b)
+function isCookNum(n, L) {
+  const first = L[0], last = L[L.length - 1]
+  if (n > last) return (n - last) % COOK_EVERY === 0
+  if (n < first) return (first - n) % COOK_EVERY === 0
+  return L.includes(n)
+}
+function cookBefore(n, L) { // the last cooking day before day n
+  const first = L[0], last = L[L.length - 1]
+  if (n > last) return last + Math.floor((n - 1 - last) / COOK_EVERY) * COOK_EVERY
+  if (n <= first) return first - Math.ceil((first - n + 1) / COOK_EVERY) * COOK_EVERY
+  return Math.max(...L.filter(x => x < n))
+}
+export const isCookDay = (d, doc) => isCookNum(dayNum(d), cookNums(doc))
+// how many days since you cooked: 1 = boxes 1-2 … 4 = boxes 7-8 (the day you cook again)
+export const sinceCook = (d, doc) => { const n = dayNum(d); return n - cookBefore(n, cookNums(doc)) }
+export const prevCookDay = (d, doc) => { const n = cookBefore(dayNum(d), cookNums(doc)); return addDays(d, n - dayNum(d)) }
+export function nextCookDay(d, doc) {
+  const L = cookNums(doc)
+  for (let i = 0; i < 800; i++) if (isCookNum(dayNum(d) + i, L)) return addDays(d, i)
+  return null
+}
+// move the cooking of day `from` to day `to` (YYYY-MM-DD); from there it goes on every 4 days again
+export function moveCook(doc, from, to) {
+  const L = cookNums(doc), a = isoNum(from), b = isoNum(to), last = L[L.length - 1]
+  const before = L.filter(n => n < a)
+  for (let n = last + COOK_EVERY; n < a; n += COOK_EVERY) before.push(n) // the ones every 4 days get written down
+  return { dates: [...before.filter(n => n < b), b].slice(-200).map(numIso) }
+}
+const cookOf = (d, doc) => {
+  if (!isCookDay(d, doc)) return null
+  return { ...meals.cook, for: `${SHORT[wIdx(addDays(d, 1))]} → ${SHORT[wIdx(addDays(d, COOK_EVERY))]} · 8 بواطات` }
+}
+// boxes 1-4: rice + chicken (X), 5-8: rice + tuna (Y); after day 4 there are no boxes left
+const prepOf = k => (k <= 2 ? 'X' : 'Y')
+const boxesOf = k => (k <= COOK_EVERY ? [k * 2 - 1, k * 2, COOK_EVERY * 2] : null)
 
 export function shiftOf(d) {
   const k = iso(d)
@@ -56,9 +100,10 @@ export function sleepOf(d) {
   return s
 }
 
-export function blocksFor(d) {
+// the plan of day d (cookDoc = days.cook: when you cook)
+export function blocksFor(d, cookDoc) {
   const c = shiftOf(d) || '/', cn = shiftOf(addDays(d, 1)) || '/'
-  const w = wIdx(d), gk = GYM_KEY[w], cook = cookOf(d)
+  const w = wIdx(d), gk = GYM_KEY[w], cook = cookOf(d, cookDoc), k = sinceCook(d, cookDoc)
   const wake = wakeOf(d), sleep = sleepOf(d), nextWake = wakeOf(addDays(d, 1))
   const sleepM = toMin(sleep) < 300 ? toMin(sleep) + 1440 : toMin(sleep)
   const hrs = ((toMin(nextWake) + 1440 - toMin(sleep)) % 1440) / 60
@@ -68,8 +113,9 @@ export function blocksFor(d) {
   const meal = (id, s, e, title, kind, extra = {}) => add({ id, type: 'meal', s, e, title, kind, ...extra })
   const ctx = (id, s, e, title, type = 'work') => add({ id, type, lane: 'ctx', s, e, title, check: false })
   const gym = (s, e) => gk && add({ id: 'gym', type: 'gym', s, e, title: `الجيم · ${GYMS[w]}`, sub: `حتى ${e}`, gk })
-  const cookB = (s, e) => cook && add({ id: 'cook', type: 'cook', s, e, title: `الطياب ${cook.letter}`, sub: cook.for })
-  const study = (s, e) => add({ id: 'study', type: 'study', s, e, title: 'الحفظ' })
+  const cookB = (s, e) => cook && add({ id: 'cook', type: 'cook', s, e, title: 'الطياب', sub: cook.for })
+  // 2 hours every day, also on free days and holidays
+  const study = (s, e) => add({ id: 'study', type: 'study', s, e, title: 'الحفظ', sub: `${WORDS_GOAL} كلمة` })
 
   add({ id: 'wake', type: 'wake', s: wake, e: hm(toMin(wake) + 10), title: 'فيق', sub: `نعستي ${hoursText(slept)}` })
   if (c === 'F1') {
@@ -78,9 +124,13 @@ export function blocksFor(d) {
     meal('pause', '09:30', '09:45', 'البوز', 'pause')
     ctx('bus2', '13:30', '14:30', 'الطوبيس', 'bus')
     meal('ghda', '14:30', '14:50', 'الغدا', 'box1')
-    if (cook) { cookB('14:50', '16:00'); study('16:00', '17:30') } else study('15:30', '17:30')
-    meal('snack', '17:30', '17:45', 'السناك', 'snack'); gym('18:00', '19:15')
-    meal('dinner', '19:30', '19:50', 'العشا', 'box2')
+    if (cook) {
+      cookB('14:50', '16:00'); study('16:00', '18:00')
+      meal('snack', '18:00', '18:15', 'السناك', 'snack'); gym('18:15', '19:30'); meal('dinner', '19:35', '19:55', 'العشا', 'box2')
+    } else {
+      study('15:00', '17:00')
+      meal('snack', '17:30', '17:45', 'السناك', 'snack'); gym('18:00', '19:15'); meal('dinner', '19:30', '19:50', 'العشا', 'box2')
+    }
   } else if (c === 'S') {
     if (gk) { meal('snack', '06:30', '06:45', 'السناك', 'snack'); gym('07:00', '08:15'); meal('ftour', '08:15', '08:30', 'الفطور', 'ftour') }
     else meal('ftour', '07:15', '07:35', 'الفطور', 'ftour')
@@ -95,15 +145,21 @@ export function blocksFor(d) {
     ctx('bus1', '07:00', '08:00', 'الطوبيس', 'bus'); ctx('work', '08:00', '16:18', 'المدرسة')
     meal('ghda', '12:00', '12:20', 'الغدا', 'box1', { atSchool: true })
     ctx('bus2', '16:18', '17:18', 'الطوبيس', 'bus')
-    meal('snack', '17:30', '17:45', 'السناك', 'snack'); gym('18:00', '19:15'); meal('dinner', '19:30', '19:50', 'العشا', 'box2')
-    cookB('19:55', '21:10')
+    meal('snack', '17:30', '17:45', 'السناك', 'snack')
+    if (gk) {
+      gym('18:00', '19:15'); meal('dinner', '19:30', '19:50', 'العشا', 'box2')
+      if (cook) { cookB('19:55', '21:05'); study('21:05', '23:05') } else study('20:00', '22:00')
+    } else {
+      study('17:45', '19:45'); meal('dinner', '19:45', '20:05', 'العشا', 'box2'); cookB('20:10', '21:25')
+    }
   } else if (c === 'VTF') {
     meal('ftour', '06:30', '06:50', 'الفطور', 'ftour')
     ctx('bus1', '07:00', '08:00', 'الطوبيس', 'bus'); ctx('work', '08:00', '12:00', 'VTF'); ctx('bus2', '12:00', '13:00', 'الطوبيس', 'bus')
-    meal('ghda', '13:15', '13:35', 'الغدا', 'box1'); cookB('15:00', '16:30')
+    meal('ghda', '13:15', '13:35', 'الغدا', 'box1'); study('13:45', '15:45'); cookB('15:50', '17:20')
     meal('snack', '17:30', '17:45', 'السناك', 'snack'); gym('18:00', '19:15'); meal('dinner', '19:30', '19:50', 'العشا', 'box2')
   } else {
-    meal('ftour', '08:00', '08:20', 'الفطور', 'ftour'); meal('ghda', '13:00', '13:20', 'الغدا', 'box1'); cookB('15:00', '16:30')
+    meal('ftour', '08:00', '08:20', 'الفطور', 'ftour'); study('09:00', '11:00')
+    meal('ghda', '13:00', '13:20', 'الغدا', 'box1'); cookB('15:00', '16:30')
     meal('snack', '17:30', '17:45', 'السناك', 'snack'); gym('18:00', '19:15'); meal('dinner', '19:30', '19:50', 'العشا', 'box2')
   }
   add({ id: 'sleep', type: 'sleep', s: sleep, e: hm(sleepM + 20), title: 'نعاس', sub: `${hoursText(hrs)} · فيق ${nextWake}`, wakeNext: nextWake })
@@ -119,7 +175,7 @@ export function blocksFor(d) {
   add({ id: 'tidy', type: 'tidy', title: 'ترتيب الراس والبيت', sub: 'قبل النعاس', sM: tidyM, eM: sleepM, s: hm(tidyM), e: hm(sleepM) })
   L.sort((a, b) => a.sM - b.sM)
   return {
-    c, cn, blocks: L, b: bfLetter(d), m: prepLetter(d), bx: boxNo(d), gk, cook, sleep, wake, hrs,
+    c, cn, blocks: L, b: bfLetter(d), m: prepOf(k), k, bx: boxesOf(k), gk, cook, sleep, wake, hrs,
     warn: (c === 'S' && cn === 'F1') ? 'غدا F1 واليوم S: ما غاديش تكمل 7 سوايع ديال النعاس.' : '',
   }
 }
@@ -160,8 +216,8 @@ export function placeBlock(blocks, id, T) {
 }
 
 const isPause = it => it.icon === 'banana' || it.icon === 'nut'
-export function mealItems(d, blk) {
-  const b = bfLetter(d), m = prepLetter(d), F1 = shiftOf(d) === 'F1'
+export function mealItems(d, blk, P) {
+  const b = bfLetter(d), m = P.m, F1 = shiftOf(d) === 'F1'
   if (blk.kind === 'ftour') return F1 ? MEALS.breakfast[b].items.filter(i => !isPause(i)) : MEALS.breakfast[b].items
   if (blk.kind === 'pause') return MEALS.breakfast[b].items.filter(isPause)
   if (blk.kind === 'snack') return MEALS.snack[b].items
@@ -169,7 +225,7 @@ export function mealItems(d, blk) {
 }
 export function dayTotals(d, P) {
   let K = 0, PR = 0
-  P.blocks.filter(x => x.type === 'meal').forEach(x => { const [k, p] = sum(mealItems(d, x)); K += k; PR += p })
+  P.blocks.filter(x => x.type === 'meal').forEach(x => { const [k, p] = sum(mealItems(d, x, P)); K += k; PR += p })
   return [K, PR]
 }
 export const checkables = P => P.blocks.filter(x => x.check).map(x => x.id)
@@ -179,6 +235,7 @@ export const checkables = P => P.blocks.filter(x => x.check).map(x => x.id)
 //   { id: 't-x1y2z3', title, s: start minute, len: minutes, date: 'YYYY-MM-DD' }          only that day
 //   { id, title, s, len, days: [0..6] (Monday = 0), from: 'YYYY-MM-DD', skip: [dates] }   every week on those days
 export const TASKS = 'tasks'
+export const NOTES = 'gymnotes' // days.gymnotes = { notes: { exerciseId: text } }: your notes per exercise
 export const tasksOn = (list, d) => {
   const date = iso(d), w = wIdx(d)
   return (list || []).filter(t => (t.date ? t.date === date : t.days?.includes(w) && !(t.from > date) && !t.skip?.includes(date)))
@@ -190,4 +247,4 @@ export function withTasks(P, list, d) {
   return { ...P, blocks: [...P.blocks, ...add].sort((a, b) => a.sM - b.sM) }
 }
 // the day as you see it: the plan, your tasks, and the times you moved
-export const planFor = (d, days) => withMoves(withTasks(blocksFor(d), days[TASKS]?.list, d), days[iso(d)]?.moves)
+export const planFor = (d, days) => withMoves(withTasks(blocksFor(d, days[COOK]), days[TASKS]?.list, d), days[iso(d)]?.moves)

@@ -2,7 +2,8 @@ import { useMemo, useState } from 'react'
 import Icon from '../components/Icon.jsx'
 import { Choice } from '../components/Settings.jsx'
 import { Columns, Meters, Spark } from '../components/charts.jsx'
-import { history, summary, gymProgress, dayName, TARGET, GOOD } from '../lib/stats.js'
+import { history, summary, gymProgress, dayName, TARGET, GOOD, WORDS, WORDS_FROM } from '../lib/stats.js'
+import { MONTHS } from '../lib/schedule.js'
 
 const RANGES = [[7, '7 أيام'], [30, '30 يوم'], [90, '90 يوم']]
 const pct = x => `${Math.round(x * 100)}%`
@@ -43,7 +44,7 @@ export default function Dashboard({ days, go }) {
     <div className="flex flex-col gap-3">
       <div>
         <h1 className="font-display font-bold text-[clamp(21px,5vw,27px)]">التطور ديالك</h1>
-        <p className="text-muted text-[13.5px]">من الحوايج اللي علمتي ✓ والكيلو ديال الجيم.</p>
+        <p className="text-muted text-[13.5px]">من الحوايج اللي علمتي ✓، الكلمات اللي ضبطتي، والكيلو ديال الجيم.</p>
       </div>
       {all.length > 0 && <Choice options={RANGES} value={n} onPick={setN} />}
     </div>
@@ -61,6 +62,11 @@ export default function Dashboard({ days, go }) {
   const today = all[all.length - 1], delta = S.prevAvg == null ? null : S.avg - S.prevAvg
   const counted = S.days.length < n ? `من ${dayName(S.days[0].d)} (${S.days.length} ${daysW(S.days.length)})` : `آخر ${n} ${daysW(n)}`
   const proteinMax = Math.max(TARGET.protein * 1.25, ...S.days.map(s => s.protein))
+  // words are counted from WORDS_FROM (the count started at 0 that day)
+  const W = S.words, wordsMax = Math.max(WORDS * 1.5, ...W.days.map(s => s.words))
+  const [, fm, fd] = WORDS_FROM.split('-').map(Number), wordsSince = `${fd} ${MONTHS[fm - 1]}`
+  const wordsCounted = W.days.length < S.days.length ? `من ${dayName(W.days[0].d)} (${W.days.length} ${daysW(W.days.length)})` : counted
+  const wordTicks = [0, 10, 20, 30, 40, 60, 80, 100, 150, 200].filter(v => v <= wordsMax && (wordsMax <= 40 || v % 20 === 0))
 
   return (
     <div className="flex flex-col gap-4">
@@ -86,6 +92,16 @@ export default function Dashboard({ days, go }) {
           items={S.days.map((s, i) => ({ key: s.date, v: s.pct, x: i === S.days.length - 1 && s === today ? 'اليوم' : short(s.d), tip: [`${s.done}/${s.total} · ${pct(s.pct)}`, dayName(s.d)] }))} />
       </Card>
 
+      <Card title="الكلمات اللي ضبطتي 100%" sub={<>{wordsCounted} · المعدل <N>{(W.avg || 0).toFixed(1)}</N> ف النهار · الخط الغامق: الهدف <N>{WORDS}</N> · وصلتيه {W.goal} {timesW(W.goal)}</>}>
+        <div className="grid grid-cols-2 gap-2">
+          <Tile label="ف هاد المدة" value={W.sum.toLocaleString('en-US')}>كلمة</Tile>
+          <Tile label={`المجموع من ${wordsSince}`} value={W.all.toLocaleString('en-US')}>كلمة</Tile>
+        </div>
+        <Columns label={`الكلمات كل نهار، ${wordsCounted}. المجموع ${W.sum}.`} max={wordsMax}
+          ticks={wordTicks.map(v => ({ v, label: `${v}` }))} target={{ v: WORDS, label: `${WORDS}` }}
+          items={W.days.map((s, i) => ({ key: s.date, v: s.words, x: i === W.days.length - 1 && s === today ? 'اليوم' : short(s.d), tip: [`${s.words} كلمة`, dayName(s.d)] }))} />
+      </Card>
+
       <Card title="كل حاجة بوحدها" sub="شحال من مرة درتيها ف هاد المدة، من الأحسن للأضعف">
         <Meters rows={S.habits.map(h => ({ key: h.t, name: h.name, done: h.done, total: h.total }))} />
       </Card>
@@ -109,7 +125,7 @@ export default function Dashboard({ days, go }) {
                   <li key={e.name} className="flex items-center gap-3 py-2 border-t border-line">
                     <span className="flex-1 min-w-0">
                       <b className="block text-[13.5px] font-semibold ltr text-right truncate">{e.name}</b>
-                      <span className="block text-[12px] text-muted truncate">{e.darija}</span>
+                      <span className="block text-[12px] text-muted truncate ltr text-right">{e.de}</span>
                     </span>
                     <Spark values={e.points.map(p => p.w)} />
                     <span className="w-[84px] text-left flex-none">
@@ -130,13 +146,14 @@ export default function Dashboard({ days, go }) {
         <summary className="cursor-pointer px-3.5 py-3 font-display font-semibold text-[15px] flex items-center justify-between">كل الأرقام ديال هاد المدة <Icon name="next" className="w-4 h-4 text-muted" /></summary>
         <div className="overflow-x-auto px-2 pb-2">
           <table className="w-full text-[13px]">
-            <thead className="text-muted text-right"><tr><th className="font-semibold p-1.5">النهار</th><th className="font-semibold p-1.5">درتي</th><th className="font-semibold p-1.5">%</th><th className="font-semibold p-1.5">بروتين</th><th className="font-semibold p-1.5">kcal</th></tr></thead>
+            <thead className="text-muted text-right"><tr><th className="font-semibold p-1.5">النهار</th><th className="font-semibold p-1.5">درتي</th><th className="font-semibold p-1.5">%</th><th className="font-semibold p-1.5">كلمات</th><th className="font-semibold p-1.5">بروتين</th><th className="font-semibold p-1.5">kcal</th></tr></thead>
             <tbody>
               {[...S.days].reverse().map(s => (
                 <tr key={s.date} className="border-t border-line">
                   <td className="p-1.5 whitespace-nowrap">{dayName(s.d)}</td>
                   <td className="p-1.5 num text-right">{s.done}/{s.total}</td>
                   <td className="p-1.5 num text-right">{pct(s.pct)}</td>
+                  <td className="p-1.5 num text-right">{s.words}</td>
                   <td className="p-1.5 num text-right">{s.protein} g</td>
                   <td className="p-1.5 num text-right">{s.kcal.toLocaleString('en-US')}</td>
                 </tr>

@@ -1,7 +1,8 @@
 // Vercel function: /api/days
 //   GET → { days: { "2026-12-10": {...}, ... } }
 //   PUT { days: { "2026-12-10": {...}, ... } } → { days: { the copies now in the database } }
-//   "tasks" is one more entry: { list: [your own tasks] }
+//   three more entries: "tasks" { list: [your own tasks] } · "cook" { dates: [cooking days] }
+//   · "gymnotes" { notes: { exerciseId: "your notes" } }
 // For every day the copy with the newest "updated" wins.
 import { backend, redis, parse, KEY } from './_store.js'
 import { send, readBody, obj } from './_http.js'
@@ -32,12 +33,31 @@ function cleanTasks(d) {
   return { date: 'tasks', list, updated: Number(d.updated) || Date.now() }
 }
 
+// days.cook: the cooking days you set (it goes on every 4 days after the last one)
+function cleanCook(d) {
+  const dates = [...new Set((Array.isArray(d.dates) ? d.dates : []).filter(v => typeof v === 'string' && DATE.test(v)))].sort().slice(-400)
+  return dates.length ? { date: 'cook', dates, updated: Number(d.updated) || Date.now() } : null
+}
+
+// days.gymnotes: your own notes for each exercise (src/data/gym.json ids)
+function cleanNotes(d) {
+  const notes = {}
+  for (const [k, v] of Object.entries(obj(d.notes)).slice(0, 120))
+    if (/^[a-z0-9-]{1,60}$/.test(k) && typeof v === 'string' && v.trim()) notes[k] = v.slice(0, 1500)
+  return { date: 'gymnotes', notes, updated: Number(d.updated) || Date.now() }
+}
+
 function clean(date, d) {
   if (!d || typeof d !== 'object') return null
   if (date === 'tasks') { const doc = cleanTasks(d); return JSON.stringify(doc).length <= MAX_DAY_BYTES * 2 ? doc : null }
+  if (date === 'cook') return cleanCook(d)
+  if (date === 'gymnotes') { const doc = cleanNotes(d); return JSON.stringify(doc).length <= MAX_DAY_BYTES * 4 ? doc : null }
   if (!DATE.test(date)) return null
   const doc = { date, checks: obj(d.checks), gym: obj(d.gym), updated: Number(d.updated) || Date.now() }
   if (typeof d.gk === 'string' && d.gk.length < 40) doc.gk = d.gk
+  // words you learned 100% that day (the study block)
+  const words = Math.round(+d.words)
+  if (d.words != null && words >= 0 && words <= 500) doc.words = words
   // times you moved yourself: { blockId: start minute }
   const moves = {}
   for (const [k, v] of Object.entries(obj(d.moves)).slice(0, 40))

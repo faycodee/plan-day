@@ -27,7 +27,10 @@ export default function WeekStrip({ weekStart, sel, today, days, onPick, onWeek,
               <span className="num font-semibold text-[17px] leading-tight">{d.getDate()}</span>
               <span className={`text-[10.5px] font-bold font-display px-1.5 rounded ${SHIFT_STYLE[c || '/'] || SHIFT_STYLE['/']}`}>{c ? shiftLabel(c).short : '–'}</span>
               <span className={`w-[70%] h-1 rounded overflow-hidden ltr ${on ? 'bg-surface/25' : 'bg-sunk'}`}><i className="block h-full bg-accent" style={{ width: `${ids.length ? (done / ids.length) * 100 : 0}%` }} /></span>
-              <span className="h-[13px] text-gym">{GYM_KEY[i] && <Icon name="dumbbell" className="w-[13px] h-[13px]" />}</span>
+              <span className="h-[13px] flex gap-0.5">
+                {GYM_KEY[i] && <Icon name="dumbbell" className={`w-[13px] h-[13px] ${on ? '' : 'text-gym'}`} />}
+                {P.cook && <Icon name="fire" className={`w-[13px] h-[13px] ${on ? '' : 'text-cook'}`} />}
+              </span>
             </button>
           )
         })}

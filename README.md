@@ -7,9 +7,9 @@ Kolchi f had ddossier: Vercel kaykhdem lfront o l API (`api/`). Ma khassek la Re
 ## Lfichiers
 
 ```
-src/data/meals.json     ← lmakla: ftour, snack, bwatat X/Y, tyab, l'objectifs (kcal / protein)
+src/data/meals.json     ← lmakla: ftour, snack, bwatat X (roz + dejaj) / Y (roz + thon), tyab kol 4 iyam, l'objectifs (kcal / protein)
 src/data/shifts.json    ← Dienstplan: F1, S, SCH, U… (from / to / code)
-src/data/gym.json       ← tamarin: smiyat EN/DE/darija, sets, reps, khotowat, ghaltat
+src/data/gym.json       ← tamarin: smiyat EN/DE, sets, reps, ghaltat, l3adalat (3arbiya / EN / DE)
 src/data/calendar.json  ← smiyat liyam o chhor, ayam ljym
 src/lib/schedule.js     ← l7sab dyal sway3: fi9, makla, bus, ljym, n3as 3la 7sab shift
 src/App.jsx             ← saf7at + lbar lte7t (ssijel, tanbihat o lparamètres khddamin f kol saf7a)
@@ -19,7 +19,7 @@ src/components/Settings.jsx ← الإعدادات
 src/components/charts.jsx   ← graphiques sghar b SVG (bla library)
 src/components/TaskForm.jsx ← lformulaire dyal + (zid / bddel 7aja dyalk)
 src/lib/route.js        ← liens dyal saf7at: / · /dashboard · /settings
-src/lib/stats.js        ← l7sab dyal التطور (mn ✓ o lkilo)
+src/lib/stats.js        ← l7sab dyal التطور (mn ✓, lkalimat o lkilo)
 src/lib/store.js        ← ssijel: localStorage + autosave direct l /api/days
 src/lib/settings.js     ← ⚙: thème, 7jam lktaba, tanbihat (kayb9aw f tilifoun)
 src/lib/notify.js       ← kaydir lista dyal tanbihat l 14 youm jayin mn lplan
@@ -55,6 +55,7 @@ Khtar lmodda lfo9 (7 / 30 / 90 youm); kolchi ta7tha kayt7seb 3liha:
 
 - **Ar9am:** lyoum (%), lmo3addal (o ch7al tzad wla n9es 3la lmodda li 9bel), ssilsila dyal liyam lmzyanin (80% wla ktar), o 7isas ljym.
 - **شحال درتي كل نهار:** column l kol nhar. Lkhatt lghame9 = 80%. Brek wla 7ett souris 3la nhar bach tchouf ar9amo.
+- **الكلمات اللي ضبطتي 100%:** l3adad li ktbti f l7fed kol nhar, m3a lhadaf (20), lmajmou3 f lmodda o lmajmou3 mn 7 dejanbir 2026 (mn temma bda l3add b 0).
 - **كل حاجة بوحدها:** l fi9, lmakla, ljym, l7fed… ch7al mn mra dertiha, mn l7sen l ldh3if.
 - **البروتين اللي كليتي:** mn lmakla li 3allamti ✓, m3a lhadaf (170 g).
 - **الجيم: الكيلو:** l kol tamrin, at9al série f kol 7issa, o ch7al tzad.
@@ -78,6 +79,26 @@ Lwe9t f l'graphiques kaymchi mn limin l lisr, bhal simana lfo9: nhar l9dim 3la l
 - **D2ira** 7da + katbayen ch7al dert mn lyoum (✓ / kolchi), o kat3mer kol ma 3allamti 7aja.
 - **+** bach tzid 7aja dyalk (chouf ta7t).
 
+## الحفظ (kol nhar, 2 sway3)
+
+- Kayn kol nhar, 7ta f Urlaub o weekend. Wa9to kaytb3 shift (F1 mn b3d lghda, S f sba7, SCH f l3chiya, nhar ra7a 09:00–11:00).
+- 20 kelma jdida b kolchi dyalha, o mn b3d tjerreb rassek m3a AI (katwesf lkelma o howa kaykhmmen).
+- F lbloc: **شحال من كلمة ضبطتي 100% اليوم؟** b + / − wla ktbha. Katban f lbloc (`12/20 كلمة`) o f **التطور**.
+- Kaytsajjel f nhar (`words`). L3add bda b 0 nhar 7 dejanbir 2026 (`WORDS_FROM` f `src/lib/schedule.js`).
+
+## الطياب (kol 4 iyam)
+
+- 8 bwatat dyal roz: **1 → 4 b dejaj** (lyoumayn lwlin), **5 → 8 b thon** (thon kat7ellou nhar li katakl).
+- Nhar ttyab katakl bwatat 7 o 8 dyal ttyab li fat.
+- Bddel nhar: f **الإعدادات** (*الطياب الجاي*) wla f lbloc dyal ttyab (**نهار قبل** / **نهار من بعد**). Mn nhar jdid kaykmmel kol 4 iyam.
+- Liyam dyal ttyab kaybano f simana b icône 🔥. Kaytsajjel f database f entrée `cook` (`{ dates: [...] }`); bla biha kaybda mn `cook.from` f `meals.json`.
+
+## الجيم
+
+- Kol tamrin: smiya b English (lfo9) o Deutsch (ta7tha). L3adalat (*حس ف* / *كيعاون* / *ماشي ف*) b 3arbiya + English + Deutsch.
+- Lkhanat dyal kg o tikrarat katbiyen **b zre9 khfif** chno dert akhir mra f dak tamrin (ghir placeholder). Ila ma kanch, katban `kg` o `6–10`.
+- **Stichpunkte:** f kol tamrin zid notes dyalk (kol str no9ta). Katbano dima lfo9 mlli t7ell tamrin, f kol 7issa. Kaytsajjlo f entrée `gymnotes`.
+
 ## ترتيب الراس والبيت (kol nhar)
 
 Kol nhar, 20 d9i9a 9bel n3as (kaytb3 wa9t n3as dyal dak nhar), kayn bloc **ترتيب الراس والبيت**: rtteb lbit, wjjed 7wayej ghedda, ktb 3 7wayej mohimin dyal ghedda. Ila chi 7aja katsala m3etel, kaybda mn b3dha (b 10 d9aye9 3la l9ell). Fih ✓, kayt-jerr, o kayfekrek bih (*الترتيب* f الإعدادات). Kayt7seb f `src/lib/schedule.js` (`tidy`).
@@ -95,6 +116,7 @@ Kol nhar, 20 d9i9a 9bel n3as (kaytb3 wa9t n3as dyal dak nhar), kayn bloc **تر�
 
 F saf7at **الإعدادات** (lbar lte7t):
 
+- **الطياب:** nhar ttyab jay (o mn b3d kol 4 iyam).
 - **Thème:** تلقائي (bhal tilifoun), أبيض, رملي, بحر, وردي, موڤ, كحل, ليل, مغرب. Tbddel f nfs lwe9t.
 - **7jam lktaba:** صغير / عادي / كبير / كبير بزاف.
 - **Tanbihat:** 9bel b 9addach yfekrek (default: sa3a), 3awd kol 9addach ila ma 3allamtihach ✓ (default: 15 d), 7ta l 9addach (default: 2 sway3), o 3la ach yfekrek (fi9, makla, jym, 7fed, tyab, tobis, tartib, n3as, 7ajatk).
@@ -152,8 +174,9 @@ npm run dev
 | Method | Route | |
 |---|---|---|
 | GET | `/api/days` | `{ days: { "2026-12-10": {...} } }` |
-| PUT | `/api/days` | `{ days: { "2026-12-10": { checks, gym, gk, moves, updated } } }` (`moves` = `{ dinner: 1050 }`, dqay9 mn 00:00) — kayrj3 lnouskha li f database (ljdida kat-rb7) |
+| PUT | `/api/days` | `{ days: { "2026-12-10": { checks, gym, gk, moves, words, updated } } }` (`moves` = `{ dinner: 1050 }`, dqay9 mn 00:00 · `words` = lkalimat) — kayrj3 lnouskha li f database (ljdida kat-rb7) |
 | PUT | `/api/days` | `{ days: { tasks: { list: [{ id: "t-…", title, s, len, date }` wla `{ …, days: [0..6], from, skip }], updated } } }` — 7ajatk (0 = tnin) |
+| PUT | `/api/days` | `{ days: { cook: { dates: ["2026-12-05", …], updated } } }` — liyam dyal ttyab · `{ days: { gymnotes: { notes: { "lat-pulldown": "…" }, updated } } }` — notes dyal tamarin |
 | GET | `/api/push` | `{ key, devices, cron }` |
 | POST | `/api/push` | `{ sub, origin }` zid appareil · `{ test }` tanbih tajriba |
 | DELETE | `/api/push` | `{ endpoint }` 7iyed appareil |

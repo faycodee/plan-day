@@ -5,12 +5,13 @@ import DayGrid from '../components/DayGrid.jsx'
 import Sheet from '../components/Sheet.jsx'
 import TaskForm from '../components/TaskForm.jsx'
 import { emptyDay } from '../lib/store.js'
-import { TASKS, addDays, iso, wIdx, blocksFor, withTasks, withMoves, placeBlock, hm, checkables } from '../lib/schedule.js'
+import { TASKS, COOK, NOTES, WORDS_GOAL, WORDS_FROM, DAYS, addDays, iso, wIdx, blocksFor, withTasks, withMoves, placeBlock, hm, checkables, moveCook, cookDates } from '../lib/schedule.js'
 
 const noon = d => { const x = new Date(d); x.setHours(12, 0, 0, 0); return x }
 const mondayOf = d => addDays(noon(d), -wIdx(d))
 const fromIso = s => { const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d, 12) }
 const sameMoves = (a = {}, b = {}) => Object.keys(a).length === Object.keys(b).length && Object.keys(a).every(k => a[k] === b[k])
+const DATE = /^\d{4}-\d{2}-\d{2}$/
 // The home page: the week, the day's plan, + to add a task, and how much of the day is done.
 export default function Home({ days, updateDay, go, hidden }) {
   const today = useMemo(() => noon(new Date()), [])
@@ -35,10 +36,16 @@ export default function Home({ days, updateDay, go, hidden }) {
     return () => navigator.serviceWorker?.removeEventListener('message', onMsg)
   }, [openAt])
 
-  const key = iso(sel), tasksDoc = days[TASKS]
-  const base = useMemo(() => withTasks(blocksFor(sel), tasksDoc?.list, sel), [key, tasksDoc]) // the plan + your tasks
+  const key = iso(sel), tasksDoc = days[TASKS], cookDoc = days[COOK]
+  const base = useMemo(() => withTasks(blocksFor(sel, cookDoc), tasksDoc?.list, sel), [key, tasksDoc, cookDoc]) // the plan + your tasks
   const doc = days[key] || emptyDay(key), ch = doc.checks || {}
-  const P = useMemo(() => withMoves(base, doc.moves), [base, doc.moves]) // with the times you moved
+  // with the times you moved, and the words you learned on the study block
+  const P = useMemo(() => {
+    const p = withMoves(base, doc.moves)
+    return doc.words == null ? p : { ...p, blocks: p.blocks.map(b => (b.id === 'study' ? { ...b, sub: `${doc.words}/${WORDS_GOAL} كلمة` } : b)) }
+  }, [base, doc.moves, doc.words])
+  // all the words since WORDS_FROM (the day the count started at 0)
+  const wordsTotal = useMemo(() => Object.entries(days).reduce((a, [k, d]) => a + (DATE.test(k) && k >= WORDS_FROM && d?.words > 0 ? d.words : 0), 0), [days])
   const movedCount = P.blocks.filter(b => b.from).length
   const ids = checkables(P), done = ids.filter(i => ch[i]).length
 
@@ -51,6 +58,13 @@ export default function Home({ days, updateDay, go, hidden }) {
     while (arr.length <= s) arr.push({ w: null, r: null })
     arr[s] = { ...arr[s], [f]: v === '' ? null : +v }; d.gk = P.gk; return d
   }), [key, P.gk, updateDay])
+
+  // words you learned 100% today (the study block); null = not written
+  const setWords = useCallback(n => updateDay(key, d => { if (n == null || !Number.isFinite(n)) delete d.words; else d.words = n; return d }), [key, updateDay])
+  // your notes per exercise, the same on every day: days.gymnotes = { notes: { exerciseId: text } }
+  const setNote = useCallback((id, text) => updateDay(NOTES, d => {
+    const notes = { ...d.notes }; if (text) notes[id] = text; else delete notes[id]; return { notes }
+  }), [updateDay])
 
   // after each change, a short "رجع" (undo): { text, run }
   const [undo, setUndo] = useState(null)
@@ -95,6 +109,14 @@ export default function Home({ days, updateDay, go, hidden }) {
   }, [tasksDoc, key, setTasks])
   const editTask = useCallback(t => { setOpenId(null); setForm({ task: t }) }, [])
 
+  // cooking a day earlier or later; from there it goes on every 4 days
+  const moveCookBy = useCallback(n => {
+    const before = cookDates(cookDoc), to = addDays(sel, n)
+    updateDay(COOK, () => moveCook(cookDoc, key, iso(to)))
+    setOpenId(null)
+    setUndo({ text: `الطياب ولا نهار ${DAYS[wIdx(to)]} ${to.getDate()}`, run: () => updateDay(COOK, () => ({ dates: before })) })
+  }, [cookDoc, sel, key, updateDay])
+
   const goWeek = n => { const ws = addDays(weekStart, 7 * n); setWeekStart(ws); setSel(iso(today) >= iso(ws) && iso(today) <= iso(addDays(ws, 6)) ? today : ws) }
   const open = P.blocks.find(b => b.id === openId)
 
@@ -134,8 +156,9 @@ export default function Home({ days, updateDay, go, hidden }) {
         </div>
       </div>
 
-      {open && <Sheet d={sel} P={P} x={open} dayDoc={doc} allDays={days} onClose={closeSheet} onToggle={toggle} onSet={setSet}
-        onShift={shift} onReset={resetBlock} onEditTask={editTask} onDeleteTask={deleteTask} />}
+      {open && <Sheet d={sel} P={P} x={open} dayDoc={doc} allDays={days} notes={days[NOTES]?.notes || {}} wordsTotal={wordsTotal}
+        onClose={closeSheet} onToggle={toggle} onSet={setSet} onShift={shift} onReset={resetBlock} onEditTask={editTask} onDeleteTask={deleteTask}
+        onWords={setWords} onNote={setNote} onMoveCook={moveCookBy} />}
       {form && <TaskForm d={sel} task={form.task} onSave={saveTask} onClose={closeForm} />}
       {undo && (
         <div className="fixed inset-x-0 bottom-[calc(144px+env(safe-area-inset-bottom,0px))] z-[60] flex justify-center px-4 pointer-events-none">

@@ -3,7 +3,7 @@
 // /api/remind sends the ones that are due (it is called by a schedule every few minutes, and by the open app),
 // and skips a reminder when that thing is already ✓ in the database.
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { planFor, addDays, iso, TASKS } from './schedule.js'
+import { planFor, addDays, iso, TASKS, COOK } from './schedule.js'
 
 const DAYS_AHEAD = 14
 export const NOTIFY_TYPES = [['wake', 'الفيق'], ['meal', 'الماكلة'], ['gym', 'الجيم'], ['study', 'الحفظ'], ['cook', 'الطياب'], ['bus', 'الطوبيس'], ['tidy', 'الترتيب'], ['sleep', 'النعاس'], ['task', 'حوايجي']]
@@ -44,8 +44,8 @@ export function usePush(notify, days = {}) {
   const [msg, setMsg] = useState('')
   const sub = useRef(null)
   const daysRef = useRef(days); daysRef.current = days
-  // send the list again when a time is moved or a task changes (not on every ✓)
-  const movesKey = useMemo(() => JSON.stringify([days[TASKS]?.list, Object.entries(days).filter(([, d]) => d?.moves).map(([k, d]) => [k, d.moves])]), [days])
+  // send the list again when a time is moved, a task changes or the cooking day moves (not on every ✓)
+  const movesKey = useMemo(() => JSON.stringify([days[TASKS]?.list, days[COOK]?.dates, Object.entries(days).filter(([, d]) => d?.moves).map(([k, d]) => [k, d.moves])]), [days])
 
   const sendPlan = useCallback(async () => {
     try { await api('PUT', { plan: buildPlan(notify, daysRef.current) }) } catch { /* next time */ }
