@@ -1,0 +1,177 @@
+/* Themes. Made from hex palettes; each value is "r g b" so Tailwind can add opacity (bg-accent/20). */
+:root, [data-theme="light"] {
+  color-scheme: light;
+  --surface: 255 255 255;
+  --ink: 19 34 28;
+  --muted: 90 107 99;
+  --line: 215 225 220;
+  --sunk: 239 243 241;
+  --accent: 13 117 100; --accent-soft: 217 239 234;
+  --meal: 13 117 100; --meal-soft: 221 241 235;
+  --work: 31 79 150; --work-soft: 227 236 248;
+  --bus: 107 119 128; --bus-soft: 238 241 243;
+  --study: 107 67 168; --study-soft: 238 230 248;
+  --gym: 194 65 12; --gym-soft: 252 232 220;
+  --cook: 154 91 0; --cook-soft: 250 238 216;
+  --sleep: 75 60 143; --sleep-soft: 232 229 246;
+  --wake: 176 122 0; --wake-soft: 251 241 212;
+  --pro: 176 39 91; --pro-soft: 247 226 234;
+  --carb: 184 110 0; --carb-soft: 250 237 214;
+  --veg: 79 122 18; --veg-soft: 231 241 212;
+  --warn: 154 74 0; --warn-soft: 252 235 221;
+  --bad: 194 38 58;
+}
+[data-theme="sand"] {
+  color-scheme: light;
+  --surface: 251 247 240;
+  --ink: 43 33 24;
+  --muted: 117 104 90;
+  --line: 230 220 205;
+  --sunk: 243 236 225;
+  --accent: 180 83 42; --accent-soft: 246 227 216;
+  --meal: 13 117 100; --meal-soft: 221 241 235;
+  --work: 31 79 150; --work-soft: 227 236 248;
+  --bus: 107 119 128; --bus-soft: 238 241 243;
+  --study: 107 67 168; --study-soft: 238 230 248;
+  --gym: 194 65 12; --gym-soft: 252 232 220;
+  --cook: 154 91 0; --cook-soft: 250 238 216;
+  --sleep: 75 60 143; --sleep-soft: 232 229 246;
+  --wake: 176 122 0; --wake-soft: 251 241 212;
+  --pro: 176 39 91; --pro-soft: 247 226 234;
+  --carb: 184 110 0; --carb-soft: 250 237 214;
+  --veg: 79 122 18; --veg-soft: 231 241 212;
+  --warn: 154 74 0; --warn-soft: 252 235 221;
+  --bad: 194 38 58;
+}
+[data-theme="ocean"] {
+  color-scheme: light;
+  --surface: 247 250 253;
+  --ink: 15 30 46;
+  --muted: 86 103 122;
+  --line: 213 224 235;
+  --sunk: 235 241 247;
+  --accent: 31 95 175; --accent-soft: 221 233 247;
+  --meal: 13 117 100; --meal-soft: 221 241 235;
+  --work: 31 79 150; --work-soft: 227 236 248;
+  --bus: 107 119 128; --bus-soft: 238 241 243;
+  --study: 107 67 168; --study-soft: 238 230 248;
+  --gym: 194 65 12; --gym-soft: 252 232 220;
+  --cook: 154 91 0; --cook-soft: 250 238 216;
+  --sleep: 75 60 143; --sleep-soft: 232 229 246;
+  --wake: 176 122 0; --wake-soft: 251 241 212;
+  --pro: 176 39 91; --pro-soft: 247 226 234;
+  --carb: 184 110 0; --carb-soft: 250 237 214;
+  --veg: 79 122 18; --veg-soft: 231 241 212;
+  --warn: 154 74 0; --warn-soft: 252 235 221;
+  --bad: 194 38 58;
+}
+[data-theme="rose"] {
+  color-scheme: light;
+  --surface: 255 249 250;
+  --ink: 42 24 32;
+  --muted: 122 94 105;
+  --line: 238 217 223;
+  --sunk: 248 236 239;
+  --accent: 176 39 91; --accent-soft: 247 226 234;
+  --meal: 13 117 100; --meal-soft: 221 241 235;
+  --work: 31 79 150; --work-soft: 227 236 248;
+  --bus: 107 119 128; --bus-soft: 238 241 243;
+  --study: 107 67 168; --study-soft: 238 230 248;
+  --gym: 194 65 12; --gym-soft: 252 232 220;
+  --cook: 154 91 0; --cook-soft: 250 238 216;
+  --sleep: 75 60 143; --sleep-soft: 232 229 246;
+  --wake: 176 122 0; --wake-soft: 251 241 212;
+  --pro: 176 39 91; --pro-soft: 247 226 234;
+  --carb: 184 110 0; --carb-soft: 250 237 214;
+  --veg: 79 122 18; --veg-soft: 231 241 212;
+  --warn: 154 74 0; --warn-soft: 252 235 221;
+  --bad: 194 38 58;
+}
+[data-theme="violet"] {
+  color-scheme: light;
+  --surface: 251 250 255;
+  --ink: 29 24 48;
+  --muted: 100 94 122;
+  --line: 224 220 238;
+  --sunk: 241 239 248;
+  --accent: 107 67 168; --accent-soft: 238 230 248;
+  --meal: 13 117 100; --meal-soft: 221 241 235;
+  --work: 31 79 150; --work-soft: 227 236 248;
+  --bus: 107 119 128; --bus-soft: 238 241 243;
+  --study: 107 67 168; --study-soft: 238 230 248;
+  --gym: 194 65 12; --gym-soft: 252 232 220;
+  --cook: 154 91 0; --cook-soft: 250 238 216;
+  --sleep: 75 60 143; --sleep-soft: 232 229 246;
+  --wake: 176 122 0; --wake-soft: 251 241 212;
+  --pro: 176 39 91; --pro-soft: 247 226 234;
+  --carb: 184 110 0; --carb-soft: 250 237 214;
+  --veg: 79 122 18; --veg-soft: 231 241 212;
+  --warn: 154 74 0; --warn-soft: 252 235 221;
+  --bad: 194 38 58;
+}
+[data-theme="dark"] {
+  color-scheme: dark;
+  --surface: 15 23 20;
+  --ink: 230 238 234;
+  --muted: 152 168 160;
+  --line: 42 56 51;
+  --sunk: 24 34 30;
+  --accent: 60 196 166; --accent-soft: 20 58 50;
+  --meal: 76 201 171; --meal-soft: 21 51 44;
+  --work: 134 174 240; --work-soft: 26 42 69;
+  --bus: 163 175 184; --bus-soft: 35 43 49;
+  --study: 184 156 235; --study-soft: 44 35 66;
+  --gym: 242 142 98; --gym-soft: 61 34 22;
+  --cook: 227 170 78; --cook-soft: 58 44 18;
+  --sleep: 173 161 238; --sleep-soft: 39 34 70;
+  --wake: 235 197 94; --wake-soft: 58 49 19;
+  --pro: 240 132 170; --pro-soft: 63 28 42;
+  --carb: 239 174 84; --carb-soft: 59 43 20;
+  --veg: 168 212 104; --veg-soft: 38 51 26;
+  --warn: 242 169 100; --warn-soft: 59 42 23;
+  --bad: 242 112 127;
+}
+[data-theme="night"] {
+  color-scheme: dark;
+  --surface: 0 0 0;
+  --ink: 237 237 237;
+  --muted: 154 154 154;
+  --line: 42 42 42;
+  --sunk: 18 18 18;
+  --accent: 60 196 166; --accent-soft: 15 46 40;
+  --meal: 76 201 171; --meal-soft: 21 51 44;
+  --work: 134 174 240; --work-soft: 26 42 69;
+  --bus: 163 175 184; --bus-soft: 35 43 49;
+  --study: 184 156 235; --study-soft: 44 35 66;
+  --gym: 242 142 98; --gym-soft: 61 34 22;
+  --cook: 227 170 78; --cook-soft: 58 44 18;
+  --sleep: 173 161 238; --sleep-soft: 39 34 70;
+  --wake: 235 197 94; --wake-soft: 58 49 19;
+  --pro: 240 132 170; --pro-soft: 63 28 42;
+  --carb: 239 174 84; --carb-soft: 59 43 20;
+  --veg: 168 212 104; --veg-soft: 38 51 26;
+  --warn: 242 169 100; --warn-soft: 59 42 23;
+  --bad: 242 112 127;
+}
+[data-theme="dusk"] {
+  color-scheme: dark;
+  --surface: 21 19 31;
+  --ink: 236 233 245;
+  --muted: 162 157 181;
+  --line: 49 44 69;
+  --sunk: 30 26 44;
+  --accent: 184 156 235; --accent-soft: 46 37 70;
+  --meal: 76 201 171; --meal-soft: 21 51 44;
+  --work: 134 174 240; --work-soft: 26 42 69;
+  --bus: 163 175 184; --bus-soft: 35 43 49;
+  --study: 184 156 235; --study-soft: 44 35 66;
+  --gym: 242 142 98; --gym-soft: 61 34 22;
+  --cook: 227 170 78; --cook-soft: 58 44 18;
+  --sleep: 173 161 238; --sleep-soft: 39 34 70;
+  --wake: 235 197 94; --wake-soft: 58 49 19;
+  --pro: 240 132 170; --pro-soft: 63 28 42;
+  --carb: 239 174 84; --carb-soft: 59 43 20;
+  --veg: 168 212 104; --veg-soft: 38 51 26;
+  --warn: 242 169 100; --warn-soft: 59 42 23;
+  --bad: 242 112 127;
+}
