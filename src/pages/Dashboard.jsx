@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react'
 import Icon from '../components/Icon.jsx'
 import { Choice } from '../components/Settings.jsx'
 import { Columns, Meters, Spark } from '../components/charts.jsx'
-import { history, summary, gymProgress, dayName, TARGET, GOOD, WORDS, WORDS_FROM } from '../lib/stats.js'
+import { history, summary, gymProgress, dayName, TARGET, GOOD, WORDS, START_DAY, MEALS_SHOWN } from '../lib/stats.js'
 import { MONTHS } from '../lib/schedule.js'
 
 const RANGES = [[7, '7 أيام'], [30, '30 يوم'], [90, '90 يوم']]
@@ -54,6 +54,7 @@ export default function Dashboard({ days, go }) {
       {head}
       <Card title="مازال ما كاين والو هنا">
         <p className="text-[14px]">علم ✓ على الحوايج اللي درتي ف الرئيسية، وسجل الكيلو ف الجيم. من النهار اللول غادي يبان التطور ديالك هنا.</p>
+        <p className="text-[13px] text-muted">كلشي كيتحسب من {dayName(new Date(`${START_DAY}T12:00:00`))} (من 0).</p>
         <button onClick={() => go('/')} className="self-start rounded-xl bg-accent text-surface font-semibold px-4 min-h-[42px]">سير للرئيسية</button>
       </Card>
     </div>
@@ -62,9 +63,9 @@ export default function Dashboard({ days, go }) {
   const today = all[all.length - 1], delta = S.prevAvg == null ? null : S.avg - S.prevAvg
   const counted = S.days.length < n ? `من ${dayName(S.days[0].d)} (${S.days.length} ${daysW(S.days.length)})` : `آخر ${n} ${daysW(n)}`
   const proteinMax = Math.max(TARGET.protein * 1.25, ...S.days.map(s => s.protein))
-  // words are counted from WORDS_FROM (the count started at 0 that day)
+  // words are counted from START_DAY (everything started at 0 that day)
   const W = S.words, wordsMax = Math.max(WORDS * 1.5, ...W.days.map(s => s.words))
-  const [, fm, fd] = WORDS_FROM.split('-').map(Number), wordsSince = `${fd} ${MONTHS[fm - 1]}`
+  const [, fm, fd] = START_DAY.split('-').map(Number), wordsSince = `${fd} ${MONTHS[fm - 1]}`
   const wordsCounted = W.days.length < S.days.length ? `من ${dayName(W.days[0].d)} (${W.days.length} ${daysW(W.days.length)})` : counted
   const wordTicks = [0, 10, 20, 30, 40, 60, 80, 100, 150, 200].filter(v => v <= wordsMax && (wordsMax <= 40 || v % 20 === 0))
 
@@ -106,11 +107,11 @@ export default function Dashboard({ days, go }) {
         <Meters rows={S.habits.map(h => ({ key: h.t, name: h.name, done: h.done, total: h.total }))} />
       </Card>
 
-      <Card title="البروتين اللي كليتي" sub={<>المعدل <N>{r0(S.protein)} g</N> ف النهار · الخط الغامق: الهدف <N>{TARGET.protein} g</N> · <N>{r0(S.kcal).toLocaleString('en-US')} kcal</N> (غير الماكلة اللي علمتي ✓)</>}>
+      {MEALS_SHOWN && <Card title="البروتين اللي كليتي" sub={<>المعدل <N>{r0(S.protein)} g</N> ف النهار · الخط الغامق: الهدف <N>{TARGET.protein} g</N> · <N>{r0(S.kcal).toLocaleString('en-US')} kcal</N> (غير الماكلة اللي علمتي ✓)</>}>
         <Columns label={`البروتين كل نهار، ${counted}. المعدل ${r0(S.protein)} غرام.`} max={proteinMax}
           ticks={[0, 50, 100, 150, 200, 250].filter(v => v <= proteinMax).map(v => ({ v, label: `${v}` }))} target={{ v: TARGET.protein, label: `${TARGET.protein}` }}
           items={S.days.map((s, i) => ({ key: s.date, v: s.protein, x: i === S.days.length - 1 && s === today ? 'اليوم' : short(s.d), tip: [`${s.protein} g · ${s.kcal.toLocaleString('en-US')} kcal`, dayName(s.d)] }))} />
-      </Card>
+      </Card>}
 
       <Card title="الجيم: الكيلو" sub="أثقل مجموعة ف كل حصة. الخط من اليمين (اللولة) لليسر (الأخيرة).">
         {lifts.length === 0 ? (
@@ -146,7 +147,7 @@ export default function Dashboard({ days, go }) {
         <summary className="cursor-pointer px-3.5 py-3 font-display font-semibold text-[15px] flex items-center justify-between">كل الأرقام ديال هاد المدة <Icon name="next" className="w-4 h-4 text-muted" /></summary>
         <div className="overflow-x-auto px-2 pb-2">
           <table className="w-full text-[13px]">
-            <thead className="text-muted text-right"><tr><th className="font-semibold p-1.5">النهار</th><th className="font-semibold p-1.5">درتي</th><th className="font-semibold p-1.5">%</th><th className="font-semibold p-1.5">كلمات</th><th className="font-semibold p-1.5">بروتين</th><th className="font-semibold p-1.5">kcal</th></tr></thead>
+            <thead className="text-muted text-right"><tr><th className="font-semibold p-1.5">النهار</th><th className="font-semibold p-1.5">درتي</th><th className="font-semibold p-1.5">%</th><th className="font-semibold p-1.5">كلمات</th>{MEALS_SHOWN && <><th className="font-semibold p-1.5">بروتين</th><th className="font-semibold p-1.5">kcal</th></>}</tr></thead>
             <tbody>
               {[...S.days].reverse().map(s => (
                 <tr key={s.date} className="border-t border-line">
@@ -154,8 +155,10 @@ export default function Dashboard({ days, go }) {
                   <td className="p-1.5 num text-right">{s.done}/{s.total}</td>
                   <td className="p-1.5 num text-right">{pct(s.pct)}</td>
                   <td className="p-1.5 num text-right">{s.words}</td>
-                  <td className="p-1.5 num text-right">{s.protein} g</td>
-                  <td className="p-1.5 num text-right">{s.kcal.toLocaleString('en-US')}</td>
+                  {MEALS_SHOWN && <>
+                    <td className="p-1.5 num text-right">{s.protein} g</td>
+                    <td className="p-1.5 num text-right">{s.kcal.toLocaleString('en-US')}</td>
+                  </>}
                 </tr>
               ))}
             </tbody>

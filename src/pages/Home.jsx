@@ -5,7 +5,7 @@ import DayGrid from '../components/DayGrid.jsx'
 import Sheet from '../components/Sheet.jsx'
 import TaskForm from '../components/TaskForm.jsx'
 import { emptyDay } from '../lib/store.js'
-import { TASKS, COOK, NOTES, WORDS_GOAL, WORDS_FROM, DAYS, addDays, iso, wIdx, blocksFor, withTasks, withMoves, placeBlock, hm, checkables, moveCook, cookDates } from '../lib/schedule.js'
+import { TASKS, COOK, NOTES, WORDS_GOAL, START_DAY, DAYS, addDays, iso, wIdx, blocksFor, withTasks, withMoves, placeBlock, hm, checkables, moveCook, cookDates } from '../lib/schedule.js'
 
 const noon = d => { const x = new Date(d); x.setHours(12, 0, 0, 0); return x }
 const mondayOf = d => addDays(noon(d), -wIdx(d))
@@ -44,8 +44,8 @@ export default function Home({ days, updateDay, go, hidden }) {
     const p = withMoves(base, doc.moves)
     return doc.words == null ? p : { ...p, blocks: p.blocks.map(b => (b.id === 'study' ? { ...b, sub: `${doc.words}/${WORDS_GOAL} كلمة` } : b)) }
   }, [base, doc.moves, doc.words])
-  // all the words since WORDS_FROM (the day the count started at 0)
-  const wordsTotal = useMemo(() => Object.entries(days).reduce((a, [k, d]) => a + (DATE.test(k) && k >= WORDS_FROM && d?.words > 0 ? d.words : 0), 0), [days])
+  // all the words since START_DAY (the day everything started at 0)
+  const wordsTotal = useMemo(() => Object.entries(days).reduce((a, [k, d]) => a + (DATE.test(k) && k >= START_DAY && d?.words > 0 ? d.words : 0), 0), [days])
   const movedCount = P.blocks.filter(b => b.from).length
   const ids = checkables(P), done = ids.filter(i => ch[i]).length
 
@@ -124,7 +124,7 @@ export default function Home({ days, updateDay, go, hidden }) {
     <div hidden={hidden}>
     <div className="max-w-[720px] mx-auto gutter pt-4 pb-40 flex flex-col gap-3.5">
       <header>
-        <span className="text-[12.5px] text-accent font-semibold">الماكلة · الجيم · الخدمة · النعاس</span>
+        <span className="text-[12.5px] text-accent font-semibold">الحفظ · الجيم · الترتيب</span>
         <h1 className="font-display font-bold text-[clamp(21px,5vw,27px)]">النهار ديال فيصل</h1>
       </header>
 

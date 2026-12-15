@@ -8,8 +8,14 @@ export const MEALS = meals
 export const SHIFT_LABELS = shifts.labels
 export const SHIFT_EXTRA = shifts.extras
 export const GYM_KEY = { 1: 'UA', 3: 'LA', 5: 'UB', 6: 'LB' } // Monday = 0
+// What the day shows with a ✓: only the study (2 h), the gym and the tidy-up, plus your own tasks (+).
+// Wake-up, meals, cooking and sleep are still worked out below: put a type back here to bring it back.
+// Work and bus always show (grey, no ✓).
+export const SHOWN = new Set(['study', 'gym', 'tidy', 'task'])
 export const WORDS_GOAL = 20 // new words a day in the study block, learned 100%
-export const WORDS_FROM = '2026-12-07' // your word count (Wortschatz) starts at 0 on this day
+// You start from 0 on this day: the progress page, the word count and the gym sets ("last time")
+// only count days from here on. Days before it stay in the database, they are just not counted.
+export const START_DAY = '2026-12-16'
 
 export const pad = n => String(n).padStart(2, '0')
 export const iso = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`
@@ -103,7 +109,8 @@ export function sleepOf(d) {
 // the plan of day d (cookDoc = days.cook: when you cook)
 export function blocksFor(d, cookDoc) {
   const c = shiftOf(d) || '/', cn = shiftOf(addDays(d, 1)) || '/'
-  const w = wIdx(d), gk = GYM_KEY[w], cook = cookOf(d, cookDoc), k = sinceCook(d, cookDoc)
+  const w = wIdx(d), gk = GYM_KEY[w], k = sinceCook(d, cookDoc)
+  const cook = SHOWN.has('cook') ? cookOf(d, cookDoc) : null // no cooking block: the times are set as if you don't cook
   const wake = wakeOf(d), sleep = sleepOf(d), nextWake = wakeOf(addDays(d, 1))
   const sleepM = toMin(sleep) < 300 ? toMin(sleep) + 1440 : toMin(sleep)
   const hrs = ((toMin(nextWake) + 1440 - toMin(sleep)) % 1440) / 60
@@ -168,6 +175,7 @@ export function blocksFor(d, cookDoc) {
     if (x.id === 'sleep') { x.sM = sleepM; x.eM = sleepM + 20 }
     if (x.eM < x.sM) x.eM += 1440
   })
+  for (let i = L.length - 1; i >= 0; i--) if (L[i].lane === 'act' && !SHOWN.has(L[i].type)) L.splice(i, 1)
   // every day: tidy up your mind and your room, the last 20 minutes before sleep
   // (after whatever ends late that evening, but at least 10 minutes)
   const busy = Math.max(0, ...L.filter(x => x.lane === 'act' && x.sM < sleepM).map(x => x.eM))

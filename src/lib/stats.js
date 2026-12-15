@@ -1,24 +1,26 @@
 // Numbers for the progress page, made from what you saved (✓, gym sets) and the plan of each day.
 import gym from '../data/gym.json'
 import meals from '../data/meals.json'
-import { planFor, iso, addDays, mealItems, sum, DAYS, MONTHS, wIdx, WORDS_GOAL, WORDS_FROM } from './schedule.js'
+import { planFor, iso, addDays, mealItems, sum, DAYS, MONTHS, wIdx, WORDS_GOAL, START_DAY, SHOWN } from './schedule.js'
 
 export const TARGET = meals.targets // { kcal, protein } a day
 export const GOOD = 0.8             // a "good day": 80% of the day done
-export const WORDS = WORDS_GOAL      // new words a day (counted from WORDS_FROM, when the count started at 0)
-export { WORDS_FROM }
+export const WORDS = WORDS_GOAL      // new words a day
+export { START_DAY }
 export const HABITS = [['wake', 'الفيق'], ['meal', 'الماكلة'], ['gym', 'الجيم'], ['study', 'الحفظ'], ['cook', 'الطياب'], ['tidy', 'الترتيب'], ['sleep', 'النعاس'], ['task', 'حوايجي']]
+  .filter(([t]) => SHOWN.has(t))
+export const MEALS_SHOWN = SHOWN.has('meal') // protein / kcal only mean something when meals are in the day
 
 const DATE = /^\d{4}-\d{2}-\d{2}$/
 const noon = d => { const x = new Date(d); x.setHours(12, 0, 0, 0); return x }
 export const dayName = d => `${DAYS[wIdx(d)]} ${d.getDate()} ${MONTHS[d.getMonth()]}`
 
-// the first day you used the app (a ✓, a gym set or words); days before it are not counted
+// the first day you used the app (a ✓, a gym set or words), from START_DAY on; days before it are not counted
 export function firstDay(days) {
   let first = null
   for (const [k, d] of Object.entries(days)) {
     if (!DATE.test(k)) continue
-    if ((Object.keys(d?.checks || {}).length || Object.keys(d?.gym || {}).length || (k >= WORDS_FROM && d?.words > 0)) && (!first || k < first)) first = k
+    if ((Object.keys(d?.checks || {}).length || Object.keys(d?.gym || {}).length || d?.words > 0) && k >= START_DAY && (!first || k < first)) first = k
   }
   return first
 }
@@ -36,7 +38,7 @@ export function dayStat(d, days) {
     t[0]++; done++
     if (b.type === 'meal') { const [k, p] = sum(mealItems(d, b, P)); kcal += k; protein += p }
   }
-  const words = iso(d) >= WORDS_FROM ? days[iso(d)]?.words || 0 : 0
+  const words = iso(d) >= START_DAY ? days[iso(d)]?.words || 0 : 0
   return { date: iso(d), d, done, total, pct: total ? done / total : 0, types, kcal: Math.round(kcal), protein: Math.round(protein), words }
 }
 
@@ -78,14 +80,15 @@ export function summary(all, n) {
   }
 }
 
-// words: only the days from WORDS_FROM on
+// words (all days here are from START_DAY on)
 function wordStats(cur, all) {
-  const days = cur.filter(s => s.date >= WORDS_FROM), total = list => list.reduce((a, s) => a + s.words, 0)
-  return { days, sum: total(days), all: total(all.filter(s => s.date >= WORDS_FROM)), avg: avg(days.map(s => s.words)), goal: days.filter(s => s.words >= WORDS).length }
+  const days = cur.filter(s => s.date >= START_DAY), total = list => list.reduce((a, s) => a + s.words, 0)
+  return { days, sum: total(days), all: total(all.filter(s => s.date >= START_DAY)), avg: avg(days.map(s => s.words)), goal: days.filter(s => s.words >= WORDS).length }
 }
 
 // gym: for each exercise, the heaviest set of each session (and its reps), oldest first (from the date `from` on)
-export function gymProgress(days, from = '') {
+export function gymProgress(days, from = START_DAY) {
+  if (from < START_DAY) from = START_DAY
   const out = []
   for (const [gk, day] of Object.entries(gym.days)) {
     const sessions = Object.entries(days).filter(([k, d]) => DATE.test(k) && k >= from && d?.gk === gk && d.gym && Object.keys(d.gym).length).sort(([a], [b]) => (a < b ? -1 : 1))

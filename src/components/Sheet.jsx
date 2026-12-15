@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import Icon from './Icon.jsx'
 import { TYPE_STYLE, TYPE_ICON, MACRO_STYLE } from './ui.js'
 import gym from '../data/gym.json'
-import { MEALS, SHORT, DAYS, MONTHS, WORDS_GOAL, WORDS_FROM, COOK_EVERY, wIdx, iso, fmt, sum, mealItems, shiftLabel, addDays } from '../lib/schedule.js'
+import { MEALS, SHORT, DAYS, MONTHS, WORDS_GOAL, START_DAY, COOK_EVERY, wIdx, iso, fmt, sum, mealItems, shiftLabel, addDays } from '../lib/schedule.js'
 
 const Note = ({ children, tone = 'warn' }) => (
   <div className={`text-[13.5px] rounded-[10px] px-3 py-2 flex gap-2 items-start ${tone === 'warn' ? 'bg-warn-soft' : 'bg-accent-soft'}`}>
@@ -82,7 +82,7 @@ function StudyDetail({ d, words, total, onWords }) {
   return (
     <>
       <p className="text-[14px]">{WORDS_GOAL} كلمة جديدة، بكلشي ديالها. ومن بعد جرب راسك مع AI: وصف ليه الكلمة، وهو خاصو يخمنها.</p>
-      {iso(d) < WORDS_FROM ? <p className="text-[13px] text-muted">الحساب ديال الكلمات بدا من {dateText(WORDS_FROM)}.</p> : (
+      {iso(d) < START_DAY ? <p className="text-[13px] text-muted">الحساب ديال الكلمات كيبدا من {dateText(START_DAY)}.</p> : (
       <div className="bg-study-soft rounded-xl p-3 flex flex-col gap-2.5">
         <label htmlFor="words" className="font-semibold text-[14px]">شحال من كلمة ضبطتي 100% اليوم؟</label>
         <div className="grid grid-cols-[48px_minmax(0,1fr)_48px] gap-2 items-center">
@@ -158,7 +158,8 @@ function ExerciseNotes({ id, text, onSave }) {
 function GymDetail({ d, gk, dayDoc, allDays, notes, onToggle, onSet, onNote }) {
   const day = gym.days[gk], g = dayDoc.gym || {}, ch = dayDoc.checks || {}
   // the same workout on earlier days, newest first
-  const before = Object.values(allDays).filter(x => x?.gk === gk && x.gym && x.date < iso(d)).sort((a, b) => (a.date < b.date ? 1 : -1))
+  // (only from START_DAY on: before it you had not started)
+  const before = Object.values(allDays).filter(x => x?.gk === gk && x.gym && x.date < iso(d) && x.date >= START_DAY).sort((a, b) => (a.date < b.date ? 1 : -1))
   return (
     <>
       <p className="text-muted text-[13.5px]">{day.muscles} · {day.exercises.reduce((s, e) => s + e.sets, 0)} مجموعة</p>

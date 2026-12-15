@@ -3,10 +3,12 @@
 // /api/remind sends the ones that are due (it is called by a schedule every few minutes, and by the open app),
 // and skips a reminder when that thing is already ✓ in the database.
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { planFor, addDays, iso, TASKS, COOK } from './schedule.js'
+import { planFor, addDays, iso, toMin, TASKS, COOK, SHOWN } from './schedule.js'
 
 const DAYS_AHEAD = 14
+// only what the day shows (see SHOWN in schedule.js), and the bus
 export const NOTIFY_TYPES = [['wake', 'الفيق'], ['meal', 'الماكلة'], ['gym', 'الجيم'], ['study', 'الحفظ'], ['cook', 'الطياب'], ['bus', 'الطوبيس'], ['tidy', 'الترتيب'], ['sleep', 'النعاس'], ['task', 'حوايجي']]
+  .filter(([t]) => SHOWN.has(t) || t === 'bus')
 
 // one entry per thing: when it starts, when to warn before, and how long to keep reminding if it is not ✓
 // (with your own tasks and the times you moved: see planFor)
@@ -15,7 +17,10 @@ export function buildPlan(n, days = {}, now = new Date()) {
   for (let i = -1; i < DAYS_AHEAD; i++) {
     const d = addDays(new Date(now.getFullYear(), now.getMonth(), now.getDate(), 12), i), P = planFor(d, days)
     const at = m => new Date(d.getFullYear(), d.getMonth(), d.getDate(), 0, m).getTime()
-    const wakeAt = at(P.blocks.find(b => b.id === 'wake').sM), sleepAt = at(P.blocks.find(b => b.id === 'sleep').sM)
+    // wake-up and bedtime (from the blocks when they show, else from the plan)
+    const wakeM = P.blocks.find(b => b.id === 'wake')?.sM ?? toMin(P.wake)
+    const sleepM = P.blocks.find(b => b.id === 'sleep')?.sM ?? (toMin(P.sleep) < 300 ? toMin(P.sleep) + 1440 : toMin(P.sleep))
+    const wakeAt = at(wakeM), sleepAt = at(sleepM)
     for (const b of P.blocks) {
       if (!n.types[b.type] || b.type === 'work' || b.id === 'bus2') continue
       const start = at(b.sM)

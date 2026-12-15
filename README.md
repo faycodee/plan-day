@@ -41,6 +41,15 @@ Bach tbddel lplan (mtalan shift jdid wla gram dyal roz), bddel ghir f `src/data/
 - Ila tbddel nfs nhar f jouj appareils, kayb9a li tbddel lakhar (`updated`).
 - F **الإعدادات** (lte7t) kayban wach tsajjel: *غادي يتسجل…* → *كيتسجل…* → *متسجل ف الداتابيز*.
 
+## Chno kayban f nhar
+
+Ghir 3 7wayej b ✓: **الحفظ** (2 sway3, kol nhar), **الجيم** (f nhar ljym, b tamarin kamlin) o **ترتيب الراس والبيت** (9bel n3as). Zid 3lihom 7ajatk b **+** ila brit.
+Lkhdma o tobis kaybano b rmadi (bla ✓). Lfi9, lmakla, ttyab o n3as ma kaybanouch: ba9yin mt7sbin f `src/lib/schedule.js`, o bach trjje3 chi wa7d zid type dyalo f `SHOWN` (b7al `'meal'`, `'cook'`, `'wake'`, `'sleep'`).
+
+## Bdit mn 0 (16 dejanbir 2026)
+
+Kolchi kayt7seb mn `START_DAY` (`src/lib/schedule.js`, daba `2026-12-16`): التطور, lkalimat o "akhir mra" f ljym. Liyam 9bel ba9yin f database, ghir ma kayt7sbouch. Bach t3awd mn 0, bddel had tarikh.
+
 ## Saf7at
 
 Lbar lte7t fih 3 saf7at (kol wa7da 3ndha lien dyalha, o bouton "rjou3" dyal navigateur khddam):
@@ -55,9 +64,9 @@ Khtar lmodda lfo9 (7 / 30 / 90 youm); kolchi ta7tha kayt7seb 3liha:
 
 - **Ar9am:** lyoum (%), lmo3addal (o ch7al tzad wla n9es 3la lmodda li 9bel), ssilsila dyal liyam lmzyanin (80% wla ktar), o 7isas ljym.
 - **شحال درتي كل نهار:** column l kol nhar. Lkhatt lghame9 = 80%. Brek wla 7ett souris 3la nhar bach tchouf ar9amo.
-- **الكلمات اللي ضبطتي 100%:** l3adad li ktbti f l7fed kol nhar, m3a lhadaf (20), lmajmou3 f lmodda o lmajmou3 mn 7 dejanbir 2026 (mn temma bda l3add b 0).
+- **الكلمات اللي ضبطتي 100%:** l3adad li ktbti f l7fed kol nhar, m3a lhadaf (20), lmajmou3 f lmodda o lmajmou3 mn 16 dejanbir 2026 (`START_DAY`).
 - **كل حاجة بوحدها:** l fi9, lmakla, ljym, l7fed… ch7al mn mra dertiha, mn l7sen l ldh3if.
-- **البروتين اللي كليتي:** mn lmakla li 3allamti ✓, m3a lhadaf (170 g).
+- **البروتين اللي كليتي:** mn lmakla li 3allamti ✓, m3a lhadaf (170 g). Kayban ghir ila kanet lmakla f nhar (`SHOWN`).
 - **الجيم: الكيلو:** l kol tamrin, at9al série f kol 7issa, o ch7al tzad.
 - **كل الأرقام:** tableau b kolchi.
 
@@ -84,9 +93,11 @@ Lwe9t f l'graphiques kaymchi mn limin l lisr, bhal simana lfo9: nhar l9dim 3la l
 - Kayn kol nhar, 7ta f Urlaub o weekend. Wa9to kaytb3 shift (F1 mn b3d lghda, S f sba7, SCH f l3chiya, nhar ra7a 09:00–11:00).
 - 20 kelma jdida b kolchi dyalha, o mn b3d tjerreb rassek m3a AI (katwesf lkelma o howa kaykhmmen).
 - F lbloc: **شحال من كلمة ضبطتي 100% اليوم؟** b + / − wla ktbha. Katban f lbloc (`12/20 كلمة`) o f **التطور**.
-- Kaytsajjel f nhar (`words`). L3add bda b 0 nhar 7 dejanbir 2026 (`WORDS_FROM` f `src/lib/schedule.js`).
+- Kaytsajjel f nhar (`words`). L3add kaybda b 0 nhar 16 dejanbir 2026 (`START_DAY` f `src/lib/schedule.js`).
 
 ## الطياب (kol 4 iyam)
+
+*Daba ma kaybanch f nhar (machi f `SHOWN`). Hadchi kaykhdem mlli trjj3o.*
 
 - 8 bwatat dyal roz: **1 → 4 b dejaj** (lyoumayn lwlin), **5 → 8 b thon** (thon kat7ellou nhar li katakl).
 - Nhar ttyab katakl bwatat 7 o 8 dyal ttyab li fat.
@@ -116,10 +127,10 @@ Kol nhar, 20 d9i9a 9bel n3as (kaytb3 wa9t n3as dyal dak nhar), kayn bloc **تر�
 
 F saf7at **الإعدادات** (lbar lte7t):
 
-- **الطياب:** nhar ttyab jay (o mn b3d kol 4 iyam).
+- **الطياب:** nhar ttyab jay (o mn b3d kol 4 iyam). Kayban ghir ila kan ttyab f nhar.
 - **Thème:** تلقائي (bhal tilifoun), أبيض, رملي, بحر, وردي, موڤ, كحل, ليل, مغرب. Tbddel f nfs lwe9t.
 - **7jam lktaba:** صغير / عادي / كبير / كبير بزاف.
-- **Tanbihat:** 9bel b 9addach yfekrek (default: sa3a), 3awd kol 9addach ila ma 3allamtihach ✓ (default: 15 d), 7ta l 9addach (default: 2 sway3), o 3la ach yfekrek (fi9, makla, jym, 7fed, tyab, tobis, tartib, n3as, 7ajatk).
+- **Tanbihat:** 9bel b 9addach yfekrek (default: sa3a), 3awd kol 9addach ila ma 3allamtihach ✓ (default: 15 d), 7ta l 9addach (default: 2 sway3), o 3la ach yfekrek (jym, 7fed, tobis, tartib, 7ajatk).
 
 Ma kaywslk walo bin n3as o lfi9: tanbih "9bel" ila ja f n3as kaytzad l 10 d mor lfi9 (wla kaytsdd). N3as kayfekrek mra wa7da bla t3awd.
 Ila 3allamti ✓, ma kay3awdch yfekrek.

@@ -6,7 +6,7 @@ import { useDays } from './lib/store.js'
 import { useSettings } from './lib/settings.js'
 import { usePush } from './lib/notify.js'
 import { useRoute, PAGES } from './lib/route.js'
-import { COOK, iso, nextCookDay, moveCook } from './lib/schedule.js'
+import { COOK, SHOWN, iso, nextCookDay, moveCook } from './lib/schedule.js'
 
 const SAVE_TEXT = {
   local: ['متسجل ف هاد التليفون (ما كايناش داتابيز)', 'bg-bus'],
@@ -24,9 +24,9 @@ export default function App() {
   const [settings, change] = useSettings()
   const push = usePush(settings.notify, days)
   const [saveText, saveDot] = SAVE_TEXT[status]
-  // the next cooking day, and changing it from the settings page
+  // the next cooking day, and changing it from the settings page (only while cooking is in the day)
   const today = new Date(); today.setHours(12, 0, 0, 0)
-  const next = nextCookDay(today, days[COOK])
+  const next = SHOWN.has('cook') && nextCookDay(today, days[COOK])
   const cook = next && { next, today, set: to => updateDay(COOK, () => moveCook(days[COOK], iso(next), to)) }
 
   return (
