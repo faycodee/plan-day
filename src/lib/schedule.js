@@ -119,6 +119,7 @@ export function blocksFor(d, cookDoc) {
   const add = o => L.push({ check: true, lane: 'act', ...o })
   const meal = (id, s, e, title, kind, extra = {}) => add({ id, type: 'meal', s, e, title, kind, ...extra })
   const ctx = (id, s, e, title, type = 'work') => add({ id, type, lane: 'ctx', s, e, title, check: false })
+  // the gym: 2 hours
   const gym = (s, e) => gk && add({ id: 'gym', type: 'gym', s, e, title: `الجيم · ${GYMS[w]}`, sub: `حتى ${e}`, gk })
   const cookB = (s, e) => cook && add({ id: 'cook', type: 'cook', s, e, title: 'الطياب', sub: cook.for })
   // 2 hours every day, also on free days and holidays
@@ -133,16 +134,20 @@ export function blocksFor(d, cookDoc) {
     meal('ghda', '14:30', '14:50', 'الغدا', 'box1')
     if (cook) {
       cookB('14:50', '16:00'); study('16:00', '18:00')
-      meal('snack', '18:00', '18:15', 'السناك', 'snack'); gym('18:15', '19:30'); meal('dinner', '19:35', '19:55', 'العشا', 'box2')
+      meal('snack', '18:00', '18:15', 'السناك', 'snack'); gym('18:15', '20:15'); meal('dinner', '20:20', '20:40', 'العشا', 'box2')
     } else {
       study('15:00', '17:00')
-      meal('snack', '17:30', '17:45', 'السناك', 'snack'); gym('18:00', '19:15'); meal('dinner', '19:30', '19:50', 'العشا', 'box2')
+      meal('snack', '17:00', '17:15', 'السناك', 'snack'); gym('17:30', '19:30'); meal('dinner', '19:35', '19:55', 'العشا', 'box2')
     }
   } else if (c === 'S') {
-    if (gk) { meal('snack', '06:30', '06:45', 'السناك', 'snack'); gym('07:00', '08:15'); meal('ftour', '08:15', '08:30', 'الفطور', 'ftour') }
-    else meal('ftour', '07:15', '07:35', 'الفطور', 'ftour')
-    study('08:30', '10:30')
-    if (cook) { cookB('10:30', '11:45'); meal('ghda', '11:45', '12:00', 'الغدا', 'box1') } else meal('ghda', '11:15', '11:35', 'الغدا', 'box1')
+    // gym day: no time left for cooking before work
+    if (gk) {
+      meal('snack', '06:30', '06:45', 'السناك', 'snack'); gym('07:00', '09:00'); meal('ftour', '09:00', '09:15', 'الفطور', 'ftour')
+      study('09:15', '11:15'); meal('ghda', '11:20', '11:40', 'الغدا', 'box1')
+    } else {
+      meal('ftour', '07:15', '07:35', 'الفطور', 'ftour'); study('08:30', '10:30')
+      if (cook) { cookB('10:30', '11:45'); meal('ghda', '11:45', '12:00', 'الغدا', 'box1') } else meal('ghda', '11:15', '11:35', 'الغدا', 'box1')
+    }
     ctx('bus1', '12:00', '13:00', 'الطوبيس', 'bus'); ctx('work', '13:00', '20:30', 'Spätschicht')
     meal('dinner', '17:00', '17:20', 'العشا', 'box2', { atWork: true })
     ctx('bus2', '20:30', '21:30', 'الطوبيس', 'bus')
@@ -154,8 +159,8 @@ export function blocksFor(d, cookDoc) {
     ctx('bus2', '16:18', '17:18', 'الطوبيس', 'bus')
     meal('snack', '17:30', '17:45', 'السناك', 'snack')
     if (gk) {
-      gym('18:00', '19:15'); meal('dinner', '19:30', '19:50', 'العشا', 'box2')
-      if (cook) { cookB('19:55', '21:05'); study('21:05', '23:05') } else study('20:00', '22:00')
+      // gym day: no time left for cooking
+      gym('17:45', '19:45'); meal('dinner', '19:50', '20:10', 'العشا', 'box2'); study('20:15', '22:15')
     } else {
       study('17:45', '19:45'); meal('dinner', '19:45', '20:05', 'العشا', 'box2'); cookB('20:10', '21:25')
     }
@@ -163,11 +168,11 @@ export function blocksFor(d, cookDoc) {
     meal('ftour', '06:30', '06:50', 'الفطور', 'ftour')
     ctx('bus1', '07:00', '08:00', 'الطوبيس', 'bus'); ctx('work', '08:00', '12:00', 'VTF'); ctx('bus2', '12:00', '13:00', 'الطوبيس', 'bus')
     meal('ghda', '13:15', '13:35', 'الغدا', 'box1'); study('13:45', '15:45'); cookB('15:50', '17:20')
-    meal('snack', '17:30', '17:45', 'السناك', 'snack'); gym('18:00', '19:15'); meal('dinner', '19:30', '19:50', 'العشا', 'box2')
+    meal('snack', '17:30', '17:45', 'السناك', 'snack'); gym('18:00', '20:00'); meal('dinner', '20:05', '20:25', 'العشا', 'box2')
   } else {
     meal('ftour', '08:00', '08:20', 'الفطور', 'ftour'); study('09:00', '11:00')
     meal('ghda', '13:00', '13:20', 'الغدا', 'box1'); cookB('15:00', '16:30')
-    meal('snack', '17:30', '17:45', 'السناك', 'snack'); gym('18:00', '19:15'); meal('dinner', '19:30', '19:50', 'العشا', 'box2')
+    meal('snack', '17:30', '17:45', 'السناك', 'snack'); gym('18:00', '20:00'); meal('dinner', '20:05', '20:25', 'العشا', 'box2')
   }
   add({ id: 'sleep', type: 'sleep', s: sleep, e: hm(sleepM + 20), title: 'نعاس', sub: `${hoursText(hrs)} · فيق ${nextWake}`, wakeNext: nextWake })
   L.forEach(x => {

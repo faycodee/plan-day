@@ -106,6 +106,7 @@ Lwe9t f l'graphiques kaymchi mn limin l lisr, bhal simana lfo9: nhar l9dim 3la l
 
 ## الجيم
 
+- Lbloc dyal ljym: **2 sway3** (F1 17:30–19:30 · S 07:00–09:00 · SCH 17:45–19:45 · VTF o nhar ra7a 18:00–20:00).
 - Kol tamrin: smiya b English (lfo9) o Deutsch (ta7tha). L3adalat (*حس ف* / *كيعاون* / *ماشي ف*) b 3arbiya + English + Deutsch.
 - Lkhanat dyal kg o tikrarat katbiyen **b zre9 khfif** chno dert akhir mra f dak tamrin (ghir placeholder). Ila ma kanch, katban `kg` o `6–10`.
 - **Stichpunkte:** f kol tamrin zid notes dyalk (kol str no9ta). Katbano dima lfo9 mlli t7ell tamrin, f kol 7issa. Kaytsajjlo f entrée `gymnotes`.
