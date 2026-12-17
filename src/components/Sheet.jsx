@@ -73,7 +73,7 @@ function CookDetail({ d, P, onMove }) {
   )
 }
 
-// the study block: 20 new words a day; you write how many you know 100% now
+// the study block: WORDS_GOAL (10) new words a day; you write how many you know 100% now
 function StudyDetail({ d, words, total, onWords }) {
   const [v, setV] = useState(words ?? '')
   const put = n => { n = Math.max(0, Math.min(500, Math.round(n))); setV(n); onWords(n) }

@@ -12,7 +12,7 @@ export const GYM_KEY = { 1: 'UA', 3: 'LA', 5: 'UB', 6: 'LB' } // Monday = 0
 // Wake-up, meals, cooking and sleep are still worked out below: put a type back here to bring it back.
 // Work and bus always show (grey, no ✓).
 export const SHOWN = new Set(['study', 'gym', 'tidy', 'task'])
-export const WORDS_GOAL = 20 // new words a day in the study block, learned 100%
+export const WORDS_GOAL = 10 // new words a day in the study block, learned 100%
 // You start from 0 on this day: the progress page, the word count and the gym sets ("last time")
 // only count days from here on. Days before it stay in the database, they are just not counted.
 export const START_DAY = '2026-12-16'

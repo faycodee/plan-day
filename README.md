@@ -64,7 +64,7 @@ Khtar lmodda lfo9 (7 / 30 / 90 youm); kolchi ta7tha kayt7seb 3liha:
 
 - **Ar9am:** lyoum (%), lmo3addal (o ch7al tzad wla n9es 3la lmodda li 9bel), ssilsila dyal liyam lmzyanin (80% wla ktar), o 7isas ljym.
 - **شحال درتي كل نهار:** column l kol nhar. Lkhatt lghame9 = 80%. Brek wla 7ett souris 3la nhar bach tchouf ar9amo.
-- **الكلمات اللي ضبطتي 100%:** l3adad li ktbti f l7fed kol nhar, m3a lhadaf (20), lmajmou3 f lmodda o lmajmou3 mn 16 dejanbir 2026 (`START_DAY`).
+- **الكلمات اللي ضبطتي 100%:** l3adad li ktbti f l7fed kol nhar, m3a lhadaf (10), lmajmou3 f lmodda o lmajmou3 mn 16 dejanbir 2026 (`START_DAY`).
 - **كل حاجة بوحدها:** l fi9, lmakla, ljym, l7fed… ch7al mn mra dertiha, mn l7sen l ldh3if.
 - **البروتين اللي كليتي:** mn lmakla li 3allamti ✓, m3a lhadaf (170 g). Kayban ghir ila kanet lmakla f nhar (`SHOWN`).
 - **الجيم: الكيلو:** l kol tamrin, at9al série f kol 7issa, o ch7al tzad.
@@ -91,8 +91,8 @@ Lwe9t f l'graphiques kaymchi mn limin l lisr, bhal simana lfo9: nhar l9dim 3la l
 ## الحفظ (kol nhar, 2 sway3)
 
 - Kayn kol nhar, 7ta f Urlaub o weekend. Wa9to kaytb3 shift (F1 mn b3d lghda, S f sba7, SCH f l3chiya, nhar ra7a 09:00–11:00).
-- 20 kelma jdida b kolchi dyalha, o mn b3d tjerreb rassek m3a AI (katwesf lkelma o howa kaykhmmen).
-- F lbloc: **شحال من كلمة ضبطتي 100% اليوم؟** b + / − wla ktbha. Katban f lbloc (`12/20 كلمة`) o f **التطور**.
+- 10 kelmat jdad b kolchi dyalhom, o mn b3d tjerreb rassek m3a AI (katwesf lkelma o howa kaykhmmen).
+- F lbloc: **شحال من كلمة ضبطتي 100% اليوم؟** b + / − wla ktbha. Katban f lbloc (`7/10 كلمة`) o f **التطور**.
 - Kaytsajjel f nhar (`words`). L3add kaybda b 0 nhar 16 dejanbir 2026 (`START_DAY` f `src/lib/schedule.js`).
 
 ## الطياب (kol 4 iyam)

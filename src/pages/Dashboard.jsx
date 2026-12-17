@@ -67,7 +67,7 @@ export default function Dashboard({ days, go }) {
   const W = S.words, wordsMax = Math.max(WORDS * 1.5, ...W.days.map(s => s.words))
   const [, fm, fd] = START_DAY.split('-').map(Number), wordsSince = `${fd} ${MONTHS[fm - 1]}`
   const wordsCounted = W.days.length < S.days.length ? `من ${dayName(W.days[0].d)} (${W.days.length} ${daysW(W.days.length)})` : counted
-  const wordTicks = [0, 10, 20, 30, 40, 60, 80, 100, 150, 200].filter(v => v <= wordsMax && (wordsMax <= 40 || v % 20 === 0))
+  const wordTicks = [0, 5, 10, 15, 20, 30, 40, 60, 80, 100, 150, 200].filter(v => v <= wordsMax && (wordsMax <= 20 || v % (wordsMax <= 40 ? 10 : 20) === 0))
 
   return (
     <div className="flex flex-col gap-4">
