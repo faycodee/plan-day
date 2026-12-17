@@ -9,7 +9,7 @@ const lastEnd = blocks => Math.max(...blocks.map(b => b.eM))
 
 // Drag a block (meal, gym, study, cook, wake, sleep) to change its time, with the mouse or a finger.
 // Dropped on another block it goes before or after it, and what it covers moves down (see placeBlock).
-export default function DayGrid({ P, checks, isToday, onOpen, onToggle, onPlace }) {
+export default function DayGrid({ P, checks, now, isToday, onOpen, onToggle, onPlace }) {
   const [drag, setDrag] = useState(null) // { id, T }: the block being moved and the minute it is at
   const hold = useRef(null)              // the pointer holding a block
   const justDropped = useRef(0)          // a drop must not also open the block
@@ -91,7 +91,7 @@ export default function DayGrid({ P, checks, isToday, onOpen, onToggle, onPlace 
     return { x, y, h }
   })
   const H = Math.max(top(Math.max(endH * 60, lastEnd(V.blocks) + 10)), last.act + 8, last.ctx + 8)
-  const now = new Date(), nowMin = now.getHours() * 60 + now.getMinutes()
+  const nowMin = now.getHours() * 60 + now.getMinutes() // the red line (now comes from Home, kept fresh)
   const hours = []; for (let h = startH; h * 60 <= H / PX + startH * 60; h++) hours.push(h)
   const held = drag && pos.find(p => p.x.id === drag.id)
 

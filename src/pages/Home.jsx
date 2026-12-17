@@ -1,10 +1,11 @@
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import Icon from '../components/Icon.jsx'
 import WeekStrip from '../components/WeekStrip.jsx'
 import DayGrid from '../components/DayGrid.jsx'
 import Sheet from '../components/Sheet.jsx'
 import TaskForm from '../components/TaskForm.jsx'
 import { emptyDay } from '../lib/store.js'
+import { useClock, minuteNow } from '../lib/clock.js'
 import { TASKS, COOK, NOTES, WORDS_GOAL, START_DAY, DAYS, addDays, iso, wIdx, blocksFor, withTasks, withMoves, placeBlock, hm, checkables, moveCook, cookDates } from '../lib/schedule.js'
 
 const noon = d => { const x = new Date(d); x.setHours(12, 0, 0, 0); return x }
@@ -14,9 +15,17 @@ const sameMoves = (a = {}, b = {}) => Object.keys(a).length === Object.keys(b).l
 const DATE = /^\d{4}-\d{2}-\d{2}$/
 // The home page: the week, the day's plan, + to add a task, and how much of the day is done.
 export default function Home({ days, updateDay, go, hidden }) {
-  const today = useMemo(() => noon(new Date()), [])
+  // the time now, fresh every minute and as soon as you come back to the app
+  const now = new Date(useClock(minuteNow) * 60e3), todayKey = iso(now)
+  const today = useMemo(() => fromIso(todayKey), [todayKey])
   const [sel, setSel] = useState(today)
   const [weekStart, setWeekStart] = useState(mondayOf(today))
+  // a new day began while the app was open (or in the background): if you were on the old today, go to the new one
+  const lastToday = useRef(todayKey)
+  useEffect(() => {
+    const old = lastToday.current; lastToday.current = todayKey
+    if (old !== todayKey && iso(sel) === old) { setSel(today); setWeekStart(mondayOf(today)) }
+  }, [todayKey]) // only when the day changes
   const [openId, setOpenId] = useState(null)
   const [form, setForm] = useState(null) // { task: null } = new task · { task } = change that task
   useEffect(() => { if (hidden) { setOpenId(null); setForm(null) } }, [hidden]) // left the page (e.g. back button)
@@ -139,7 +148,7 @@ export default function Home({ days, updateDay, go, hidden }) {
             <button onClick={resetDay} className="rounded-lg px-2.5 min-h-[34px] font-semibold text-accent">رجع الأصل</button>
           </div>
         )}
-        <DayGrid P={P} checks={ch} isToday={key === iso(new Date())} onOpen={setOpenId} onToggle={toggle} onPlace={place} />
+        <DayGrid P={P} checks={ch} now={now} isToday={key === todayKey} onOpen={setOpenId} onToggle={toggle} onPlace={place} />
       </section>
 
       {/* bottom: how much of the day is done, and + to add a task of your own */}

@@ -22,6 +22,7 @@ src/lib/route.js        ← liens dyal saf7at: / · /dashboard · /settings
 src/lib/stats.js        ← l7sab dyal التطور (mn ✓, lkalimat o lkilo)
 src/lib/store.js        ← ssijel: localStorage + autosave direct l /api/days
 src/lib/settings.js     ← ⚙: thème, 7jam lktaba, tanbihat (kayb9aw f tilifoun)
+src/lib/clock.js        ← sa3a dyal daba (lkhat l7mer o lyoum), katjeded mnin katrje3 l l'app
 src/lib/notify.js       ← kaydir lista dyal tanbihat l 14 youm jayin mn lplan
 src/themes.css          ← lalwan dyal kol thème
 public/sw.js            ← service worker: kayban tanbih o kay7el nhar ila brekti 3lih
@@ -45,6 +46,8 @@ Bach tbddel lplan (mtalan shift jdid wla gram dyal roz), bddel ghir f `src/data/
 
 Ghir 3 7wayej b ✓: **الحفظ** (2 sway3, kol nhar), **الجيم** (f nhar ljym, b tamarin kamlin) o **ترتيب الراس والبيت** (9bel n3as). Zid 3lihom 7ajatk b **+** ila brit.
 Lkhdma o tobis kaybano b rmadi (bla ✓). Lfi9, lmakla, ttyab o n3as ma kaybanouch: ba9yin mt7sbin f `src/lib/schedule.js`, o bach trjje3 chi wa7d zid type dyalo f `SHOWN` (b7al `'meal'`, `'cook'`, `'wake'`, `'sleep'`).
+
+Lkhat l7mer f ljadwal = lwe9t dyal daba. Kaytjeded kol d9i9a, o direct mnin katrje3 l l'app mn lkhalfiya (tilifoun kaywe99ef l'app f lkhalfiya, dakchi 3lach kan kayb9a f lwe9t l9dim). Ila bda nhar jdid o nta kont 3la lyoum, kaydouz l lyoum jdid (o simana jdida ila bdat); ila kont 3la nhar akhor, kayb9a fih.
 
 ## Bdit mn 0 (16 dejanbir 2026)
 

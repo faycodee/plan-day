@@ -4,6 +4,7 @@ import { Choice } from '../components/Settings.jsx'
 import { Columns, Meters, Spark } from '../components/charts.jsx'
 import { history, summary, gymProgress, dayName, TARGET, GOOD, WORDS, START_DAY, MEALS_SHOWN } from '../lib/stats.js'
 import { MONTHS } from '../lib/schedule.js'
+import { useClock, dayNow } from '../lib/clock.js'
 
 const RANGES = [[7, '7 أيام'], [30, '30 يوم'], [90, '90 يوم']]
 const pct = x => `${Math.round(x * 100)}%`
@@ -35,7 +36,8 @@ const Tile = ({ label, value, children }) => (
 // The progress page (/dashboard): how your days went, built from your ✓ and your gym sets.
 export default function Dashboard({ days, go }) {
   const [n, setN] = useState(30)
-  const all = useMemo(() => history(days), [days])
+  const todayKey = useClock(dayNow) // a new day shows up even if the app stayed open
+  const all = useMemo(() => history(days, new Date(`${todayKey}T12:00:00`)), [days, todayKey])
   const S = useMemo(() => summary(all, n), [all, n])
   const from = S.days[0]?.date || ''
   const lifts = useMemo(() => gymProgress(days, from), [days, from])
